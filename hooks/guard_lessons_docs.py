@@ -149,6 +149,14 @@ RULES = r"""Built-in rules:
                      as a path suffix, without one the basename) with grep, rg, awk, sed, tail or cat: message text can
                      quote the event it waits for. Without "paths" nothing is judged. The reason says to wait on the
                      authoritative state. Fails open. See guard_wait_on_text.py.
+  buffered-follow    off until a registry entry names it (give it "min_version": "1.41.0"). Bash and Monitor: a pipe
+                     whose source never ends (tail -f/-F, journalctl -f, inotifywait -m, dmesg -w, docker or kubectl
+                     logs -f; in a Monitor also the `done |` of `while true` or of a while/until
+                     loop that sleeps) runs through a stage that holds its
+                     output back: cut, head (not -1), sort, uniq, nl, rev, mawk without -W interactive, gawk without
+                     fflush, sed without -u, grep or rg without --line-buffered, jq without --unbuffered, python -c
+                     without -u or flush, perl -e without $|. stdbuf counts where it works (not for mawk or Rust
+                     coreutils). A Bash source under `timeout` passes. Fails open. See guard_buffered_follow.py.
   durable-path       off until a registry entry names it (give it "min_version": "1.33.5"). Bash: work scheduled to run
                      later whose script is under /tmp/ or in a scratchpad (a path with /scratchpad/, or a glob of the
                      entry's "scratch" list): systemd-run with --on-calendar, --on-active, --on-boot, --on-startup,
@@ -225,6 +233,6 @@ to 40 characters; oom-first and commit-then-push read the session state file onc
 `systemd-analyze calendar` (2 s at most) only for a Write, Edit or MultiEdit of a .timer file holding OnCalendar=
 values, and reads the edited unit file (256 KB at most) only for an edit of a .timer or .service file; live-script
 reads /proc (at most 2000 of this user's pids, 50 ms) for a Write, Edit or MultiEdit of an existing file;
-dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar and tool-result-read are string work only (durable-path reads the edited
+dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow and tool-result-read are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
 unit, crontab or at file for an Edit, 256 KB at most).
 """

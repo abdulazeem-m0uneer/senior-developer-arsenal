@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -113,6 +114,40 @@ class EmptyCheckKeyTest(RerunCase):
                              ("node --test bus/send.test.sh", "node --test"),
                              ("bash -c-test x", "bash -c-test")):
             self.assertEqual(guard.check_keys(command), [key], command)
+
+    def test_recording_a_lesson_is_not_a_check(self):
+        """`lessons.py add ... --check K` was read as a check run (a script with --check), so a refused add blocked
+        every later add of the session."""
+        sys.path.insert(0, str(ROOT / "hooks"))
+        import guard
+        for script in ("/p/scripts/lessons.py", "$P", "${P}", '"$P"', '"/a b/lessons.py"', "/p/lessons.py --file x.md",
+                       "-I /p/lessons.py", "-B $P --file x.md"):
+            command = f'python3 {script} add --tags a --mistake "m" --cause c --rule r --check "npm test exits 0"'
+            self.assertEqual(guard.check_keys(command), [], command)
+            self.assertFalse(guard.is_check_command(command), command)
+        self.assertEqual(guard.check_keys("python3 $P add --check k --mistake m"), [])
+        self.assertEqual(guard.check_keys("python3 scripts/mistakes.py --check"), ["scripts/mistakes.py --check"])
+        self.assertEqual(guard.check_keys("python3 x.py --check; python3 $P add --mistake m"), ["x.py --check"])
+        self.assertEqual(guard.check_keys("python3 $P add --check k \\\n  --mistake m"), [])
+        for check in ("grade.py --mistake m.txt --check", "grade.py --check --mistake-budget 3", "x.py --check # fixes --mistake",
+                      "x.py --check $(python3 $P add --mistake m)", "add.py --check --mistake m",
+                      "fmt.py --check # add --mistake", "fmt.py --check . `python3 l.py add --mistake x`",
+                      "scripts/validate.py --check docs add --mistake m", "scripts/v.py add --mistake m --check", "$P list --mistake m --check",
+                      "x.py --pre-add 1 --mistake m --check", "grade.py add --check --mistake-budget 3"):
+            self.assertTrue(guard.check_keys("python3 " + check), check)
+
+    def test_long_lesson_like_commands_are_matched_in_linear_time(self):
+        sys.path.insert(0, str(ROOT / "hooks"))
+        import guard
+        for unit in ("\\\nsh a ", "\\\npython3 $P add --check k ", "python3 $P add --check k \\\n", ";python3 $P add --check k"):
+            start = time.monotonic()
+            guard.check_keys((unit * 20000)[:19999])
+            self.assertLess(time.monotonic() - start, 1, unit)
+
+    def test_a_refused_lesson_add_does_not_block_the_next_one(self):
+        add = 'python3 /p/lessons.py add --tags a --mistake m --cause c --rule r --check "k"'
+        self.bash(add, failed=True)
+        self.assertEqual(self.pre(add), "")
 
     def test_a_variable_only_key_is_never_recorded(self):
         sys.path.insert(0, str(ROOT / "hooks"))

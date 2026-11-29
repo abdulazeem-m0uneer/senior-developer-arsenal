@@ -50,6 +50,7 @@ import shutil
 from collections import namedtuple
 from pathlib import Path
 
+import guard_buffered_follow
 import guard_calendar
 import guard_ci_rerun
 import guard_commit_push
@@ -128,7 +129,7 @@ OOM_TIMEOUT = ('; or, if it ran out its timeout limit, confirm that with python3
 # off until a registry entry names it
 OPT_IN = frozenset(("rerun-after-red", "shell-syntax", "unseen-hash", "typed-sha", "oom-first", "timer-safety",
                     "live-script", "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read",
-                    "unseen-time", "container-limits", "commit-then-push", "replace-dollar"))
+                    "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow"))
 ENTRY_KEYS = {"rule", "lesson", "reason", "enabled", "programs", "min_version", "workweek", "exceptions", "approvers",
               "shell", "window_mb", "allow", "guessed_times", "confirm", "hint", "no_queue_env", "paths", "scratch",
               "compose_project"}
@@ -453,12 +454,13 @@ BUILT_IN = {"pgrep-wait-loop": pgrep_wait_loop, "hook-bypass": hook_bypass, "hel
             "container-limits": lambda cmd, entry: False,  # judged on the whole command's container runs
             "commit-then-push": lambda cmd, entry: False,  # judged on the order of the whole command's runs
             "replace-dollar": lambda cmd, entry: False,  # judged on the JavaScript the whole command runs
+            "buffered-follow": lambda cmd, entry: False,  # judged on the whole command's pipelines, Monitor calls too
             "shell-syntax": lambda cmd, entry: False}  # judged on the whole command first: see judge
 OUTBOUND = ("calendar", "unseen-hash", "unseen-time")
 UNSEEN_RULES = ("unseen-hash", "unseen-time")  # the outbound rules that read the session transcript
 WHOLE_COMMAND = frozenset(("pipe-exit", "shell-syntax", "typed-sha", "oom-first", "timer-safety", "live-script",
                            "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read", "container-limits",
-                           "commit-then-push", "replace-dollar") + OUTBOUND)
+                           "commit-then-push", "replace-dollar", "buffered-follow") + OUTBOUND)
 
 
 def has_word(args, word, long_value=False):
@@ -909,14 +911,22 @@ def outbound_hit(name, entry, tool_name, tool_input, transcript, agent_id=None, 
     return Hit(entry.get("lesson"), name, reason)
 
 
+def monitor_problem(tool_name, tool_input):
+    """buffered-follow's refusal for a Monitor call, else None."""
+    command = tool_input.get("command") if tool_name == "Monitor" and isinstance(tool_input, dict) else None
+    return guard_buffered_follow.problem(command, monitor=True)
+
+
 def judge_outbound(tool_name, tool_input, cwd, transcript=None, agent_id=None):
     """The outbound rules for a tool other than Bash that sends text to people (SendMessage, or an MCP send, reply,
     comment, post, draft, create or update), timer-safety for a Write, Edit or MultiEdit of a unit file and
-    live-script for one of a script a shell runs; None for every other tool or when it is clean or switched off.
+    live-script for one of a script a shell runs, and buffered-follow for a Monitor; None for every other tool or
+    when it is clean or switched off.
     transcript, agent_id: the session transcript path and the subagent id, read by unseen-hash."""
     for name, entry, _ in rules(cwd):
-        if name in ("timer-safety", "live-script", "durable-path", "tool-result-read"):
-            problem = (guard_timer.file_problem(tool_name, tool_input) if name == "timer-safety"
+        if name in ("timer-safety", "live-script", "durable-path", "tool-result-read", "buffered-follow"):
+            problem = (monitor_problem(tool_name, tool_input) if name == "buffered-follow"
+                       else guard_timer.file_problem(tool_name, tool_input) if name == "timer-safety"
                        else guard_tool_result_read.problem(tool_name, tool_input, entry) if name == "tool-result-read"
                        else guard_durable_path.file_problem(tool_name, tool_input, entry) if name == "durable-path"
                        else guard_live_script.file_problem(tool_name, tool_input, cwd))
@@ -964,6 +974,10 @@ def judge(command, cwd, session=None, is_check=None, transcript=None, agent_id=N
                 state = state or [session()]
             problem = guard_commit_push.problem(command, entry, commands, state[0].get("events") if state else None,
                                               cwd, agent_id)
+            if problem:
+                return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
+        if name == "buffered-follow":
+            problem = guard_buffered_follow.problem(command)
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
         if name in ("wait-on-text", "durable-path", "container-limits", "replace-dollar"):

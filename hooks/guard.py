@@ -192,6 +192,7 @@ CHECK_COMMAND = re.compile(
     r"|(?:make|rake|mix|just|rails)" + OPTIONS + r"\s+(?:test|check|lint|build)"
     r"|gh\s+(?:run\s+(?:watch|view)|pr\s+checks)"
     r"|" + INTERPRETER + r"\s+\S*(?<![A-Za-z])tests?(?![A-Za-z])\S*"  # a script in a test directory, or a test file
+    # a script with --check (records_lesson takes out `lessons.py add ... --check K`)
     r"|" + INTERPRETER + r"\s+\S+\s[^;&|\n]*--(?:check|validate)"
     r")(?=$|[\s;&|)])")
 # lessons.py (or the `lessons` PATH shim that runs it) as a command with the subcommand itself: not a word passed to
@@ -224,6 +225,8 @@ SEPARATOR = re.compile(r"\|\||&&|\||&|;|\n")
 NOT_A_RUN = re.compile(r"(?:^|\s)(?:--version|--help|-V|-h|--collect-only|--co)(?=\s|$)")
 VARIABLE_ONLY = re.compile(r"(?:\$\{?\w+\}?)+")  # `bash ${test}`: names no check that a rerun could be matched by
 CAUSE_NOTED = re.compile(r"^cause noted; rerun the failed command now\r?$", re.M)  # lessons.py cause's own line
+SIMPLE_COMMAND = re.compile(r"(?:\\\n|[^;&|\n])*")  # up to its end, over line continuations
+LESSON_CHARS = 2000  # of a command whose --check may be a lesson's text
 SCAN_CHARS = 20000  # a longer command is read at its head and tail: the scan cost must not grow with hostile input
 
 
@@ -243,6 +246,20 @@ def decides_exit(text, end):
     return separator.group() in (";", "\n") and not rest[separator.end():].strip()  # `pytest;` ends there; `&` never
 
 
+def records_lesson(text):
+    """True for `python3 lessons.py [--file F] add --mistake M ... --check K` (quoted words are '' here; the script may
+    be a variable): its --check is the lesson's text, not a check that runs."""
+    words = [word for word in SIMPLE_COMMAND.match(text).group().replace("\\\n", " ").split()[1:]]
+    while words and words[0].startswith("-"):
+        words.pop(0)  # interpreter options
+    script = words.pop(0) if words else ""
+    if not (script.endswith("lessons.py") or script == "''" or VARIABLE_ONLY.fullmatch(script)):
+        return False
+    if words[:1] == ["--file"]:
+        words = words[2:]
+    return words[:1] == ["add"] and any(word.split("=")[0] == "--mistake" for word in words)
+
+
 def check_keys(command, decisive=False):
     """The checks a shell command runs, each named by tool and subcommand (or script path) without wrappers,
     directory, interpreter and flags, so the same check run with other flags or paths has the same name.
@@ -251,6 +268,8 @@ def check_keys(command, decisive=False):
     text = QUOTED.sub("''", bounded(command))
     for match in CHECK_COMMAND.finditer(text):
         if decisive and not decides_exit(text, match.end()):
+            continue
+        if match.group("check").endswith("--check") and records_lesson(text[match.start("check"):][:LESSON_CHARS]):
             continue
         words = re.sub(r"^" + INTERPRETER + r"\s+", "", match.group("check")).split()
         if words[0] in PACKAGE_RUNNERS and "run" in words:

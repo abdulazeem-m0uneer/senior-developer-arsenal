@@ -93,6 +93,7 @@ antigravity	global	file	token-conservation.md	.agents/rules/token-conservation.m
 antigravity	global	file	ui-ux-standards.md	.agents/rules/ui-ux-standards.md	.gemini/config/rules/ui-ux-standards.md	-
 antigravity	global	file	agent_hook.py	hooks/agent_hook.py	.gemini/config/arsenal-hooks/agent_hook.py	-
 antigravity	global	file	guard.py	hooks/guard.py	.gemini/config/arsenal-hooks/guard.py	-
+antigravity	global	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.gemini/config/arsenal-hooks/guard_buffered_follow.py	-
 antigravity	global	file	guard_calendar.py	hooks/guard_calendar.py	.gemini/config/arsenal-hooks/guard_calendar.py	-
 antigravity	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.gemini/config/arsenal-hooks/guard_ci_rerun.py	-
 antigravity	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.gemini/config/arsenal-hooks/guard_commit_push.py	-
@@ -221,6 +222,7 @@ antigravity	project	file	ui-ux-standards.md	.agents/rules/ui-ux-standards.md	.ag
 antigravity	project	block	AGENTS.md	AGENTS.md	AGENTS.md	-
 antigravity	project	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 antigravity	project	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+antigravity	project	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 antigravity	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 antigravity	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 antigravity	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -333,6 +335,7 @@ gemini	global	file	legacy-analyst.md	dist/gemini/agents/legacy-analyst.md	.gemin
 gemini	global	file	risk-manager.md	dist/gemini/agents/risk-manager.md	.gemini/agents/risk-manager.md	-
 gemini	global	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 gemini	global	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+gemini	global	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 gemini	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 gemini	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 gemini	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -447,6 +450,7 @@ gemini	project	block	AGENTS.md	AGENTS.md	AGENTS.md	-
 gemini	project	block	GEMINI.md	dist/gemini/GEMINI.block.md	GEMINI.md	-
 gemini	project	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 gemini	project	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+gemini	project	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 gemini	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 gemini	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 gemini	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -607,6 +611,7 @@ codex	global	file	ui-ux-standards.md	.agents/rules/ui-ux-standards.md	.agents/ru
 codex	global	block	AGENTS.md	AGENTS.md	.codex/AGENTS.md	-
 codex	global	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 codex	global	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+codex	global	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 codex	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 codex	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 codex	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -733,6 +738,7 @@ codex	project	file	ui-ux-standards.md	.agents/rules/ui-ux-standards.md	.agents/r
 codex	project	block	AGENTS.md	AGENTS.md	AGENTS.md	-
 codex	project	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 codex	project	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+codex	project	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 codex	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 codex	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 codex	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -1035,6 +1041,7 @@ cursor	global	file	legacy-analyst.md	dist/cursor/agents/legacy-analyst.md	.curso
 cursor	global	file	risk-manager.md	dist/cursor/agents/risk-manager.md	.cursor/agents/risk-manager.md	-
 cursor	global	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 cursor	global	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+cursor	global	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 cursor	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 cursor	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 cursor	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -1161,6 +1168,7 @@ cursor	project	file	ui-ux-standards.mdc	dist/cursor/rules/ui-ux-standards.mdc	.c
 cursor	project	block	AGENTS.md	AGENTS.md	AGENTS.md	-
 cursor	project	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 cursor	project	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+cursor	project	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 cursor	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 cursor	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 cursor	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -1413,6 +1421,7 @@ copilot	global	file	legacy-analyst.agent.md	dist/copilot/agents/legacy-analyst.a
 copilot	global	file	risk-manager.agent.md	dist/copilot/agents/risk-manager.agent.md	.copilot/agents/risk-manager.agent.md	-
 copilot	global	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 copilot	global	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+copilot	global	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 copilot	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 copilot	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 copilot	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
@@ -1539,6 +1548,7 @@ copilot	project	file	ui-ux-standards.instructions.md	dist/copilot/instructions/u
 copilot	project	block	AGENTS.md	AGENTS.md	AGENTS.md	-
 copilot	project	file	agent_hook.py	hooks/agent_hook.py	.agents/arsenal-hooks/agent_hook.py	-
 copilot	project	file	guard.py	hooks/guard.py	.agents/arsenal-hooks/guard.py	-
+copilot	project	file	guard_buffered_follow.py	hooks/guard_buffered_follow.py	.agents/arsenal-hooks/guard_buffered_follow.py	-
 copilot	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hooks/guard_calendar.py	-
 copilot	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 copilot	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
