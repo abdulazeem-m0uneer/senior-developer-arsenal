@@ -200,9 +200,9 @@ class ReviewRoundTwo(FollowCase):
         self.assertIn("every stage", self.bash(FOLLOW + "cut").reason)
 
     def test_comments_are_cut_in_linear_time(self):
-        start = time.monotonic()
+        start = time.process_time()
         guard_buffered_follow.problem("|" + " #" * 9900 + "'", True)
-        self.assertLess(time.monotonic() - start, 0.3)
+        self.assertLess(time.process_time() - start, 0.3)
 
 
 class AwkByMachine(FollowCase):
@@ -325,9 +325,9 @@ class Wiring(FollowCase):
 
     def test_a_long_hostile_command_is_fast(self):
         for command in ("tail -f x" + " | cat" * 20000, "while true; do " * 5000 + "tail -f x | cut", "tail -f " * 20000):
-            start = time.monotonic()
+            start = time.process_time()
             guard_buffered_follow.problem(command, True)
-            self.assertLess(time.monotonic() - start, 3)
+            self.assertLess(time.process_time() - start, 3)
 
 
 if __name__ == "__main__":

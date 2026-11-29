@@ -891,16 +891,17 @@ class ClassificationTest(unittest.TestCase):
         self.assertEqual(guard.check_keys('echo "pytest"'), [])
 
     def test_long_commands_are_matched_in_linear_time(self):
-        probe = ("import sys; sys.path.insert(0, sys.argv[1]); import guard\n"
+        probe = ("import sys, time; sys.path.insert(0, sys.argv[1]); import guard\n"
                  "for unit in (' --a b', ' -C d', ' --chec', ' lessons.py --file', ' x;', ' if', ' a=b'):\n"
                  "    for start in ('npm', 'make', 'docker compose run', 'python3 x', 'python3'):\n"
                  "        guard.is_check_command(start + unit * 5000)\n"
                  "        guard.LESSON_COMMAND.search(start + unit * 5000)\n"
                  "for hostile in ('\\n' * 8000, (';' + 'x' * 50) * 8000, ' \\n' * 4000):\n"
                  "    guard.check_keys(hostile, decisive=True)\n"
-                 "    guard.LESSON_COMMAND.search(guard.bounded(hostile))\n")
-        # 5 s is the track hook's own timeout
-        subprocess.run([sys.executable, "-c", probe, str(SCRIPT.parent)], check=True, timeout=5)
+                 "    guard.LESSON_COMMAND.search(guard.bounded(hostile))\n"
+                 "assert time.process_time() < 5, time.process_time()\n")
+        # 5 s is the track hook's own timeout; CPU time, because a busy machine stretches the wall clock
+        subprocess.run([sys.executable, "-c", probe, str(SCRIPT.parent)], check=True, timeout=120)
 
 
 class WiringTest(unittest.TestCase):
