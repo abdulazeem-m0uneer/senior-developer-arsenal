@@ -4,6 +4,16 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.41.0] - 2026-11-29
+
+### Added
+
+- `buffered-follow` rule (`hooks/guard_buffered_follow.py`, opt-in): refuses a Bash command or a Monitor whose pipe starts at a source that never ends (`tail -f`, `journalctl -f`, `inotifywait -m`, `dmesg -w`, `docker`/`kubectl logs -f`; in a Monitor also the `done` of an endless loop) and runs through a stage that holds its output back (`cut`, `head`, `sort`, `uniq`, `mawk` even with `fflush()`, `gawk` without it, `sed` without `-u`, `grep` without `--line-buffered`, `jq`, `python3 -c`, `perl -e`). `awk`, `cut`, `head` and `tr` are judged by the program they resolve to (mawk, gawk, busybox, Rust coreutils). A stage that ends the pipe (`grep -m1`, `head -1`, `sed q`) and a Bash source under `timeout` or `tail --pid` pass. 14-day replay: 22,182 commands, 6 refused, all real (#81).
+
+### Fixed
+
+- `rerun-after-red` and the Stop gate no longer read `lessons.py add --mistake M ... --check K` as a check run: one refused add blocked every later add of the session (#81).
+
 ## [1.40.0] - 2026-11-28
 
 ### Added
@@ -561,6 +571,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.41.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/81
 [1.40.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/80
 [1.39.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/79
 [1.39.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/78
