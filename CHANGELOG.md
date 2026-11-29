@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.41.2] - 2026-11-29
+
+### Fixed
+
+- `tdd.py red` refuses a failing run that printed nothing (exit 2): its output went to a file, and the digest of empty output is no evidence. `tdd.py check` names such a recorded digest as a finding (also `findings` in `--json`) and refuses nothing for it. The header says what a trailer proves: a failing command, not a failing assertion (#83).
+
 ## [1.41.1] - 2026-11-29
 
 ### Fixed
@@ -578,6 +584,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.41.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/83
 [1.41.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/82
 [1.41.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/81
 [1.40.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/80
