@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.42.0] - 2026-11-30
+
+### Added
+
+- `idle-tail` rule (`hooks/guard_idle_tail.py`, opt-in): refuses a Bash command that uses `tail -f /dev/null` as a sleep or a wait, in any option order, with `--pid`, behind `timeout`, in `sh -c` and in `< <( )`. Such a tail stays and keeps polling after its shell is gone. A followed real file, a redirection to or from `/dev/null`, quoted text and a container's own command pass (#84).
+
 ## [1.41.2] - 2026-11-29
 
 ### Fixed
@@ -584,6 +590,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.42.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/84
 [1.41.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/83
 [1.41.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/82
 [1.41.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/81

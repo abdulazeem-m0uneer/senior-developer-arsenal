@@ -101,6 +101,7 @@ antigravity	global	file	guard_container_limits.py	hooks/guard_container_limits.p
 antigravity	global	file	guard_destructive.py	hooks/guard_destructive.py	.gemini/config/arsenal-hooks/guard_destructive.py	-
 antigravity	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.gemini/config/arsenal-hooks/guard_dry_run_chain.py	-
 antigravity	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.gemini/config/arsenal-hooks/guard_durable_path.py	-
+antigravity	global	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.gemini/config/arsenal-hooks/guard_idle_tail.py	-
 antigravity	global	file	guard_lessons.py	hooks/guard_lessons.py	.gemini/config/arsenal-hooks/guard_lessons.py	-
 antigravity	global	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.gemini/config/arsenal-hooks/guard_lessons_docs.py	-
 antigravity	global	file	guard_limits.py	hooks/guard_limits.py	.gemini/config/arsenal-hooks/guard_limits.py	-
@@ -230,6 +231,7 @@ antigravity	project	file	guard_container_limits.py	hooks/guard_container_limits.
 antigravity	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 antigravity	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 antigravity	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+antigravity	project	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 antigravity	project	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 antigravity	project	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 antigravity	project	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -343,6 +345,7 @@ gemini	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.ag
 gemini	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 gemini	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 gemini	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+gemini	global	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 gemini	global	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 gemini	global	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 gemini	global	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -458,6 +461,7 @@ gemini	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.a
 gemini	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 gemini	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 gemini	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+gemini	project	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 gemini	project	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 gemini	project	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 gemini	project	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -619,6 +623,7 @@ codex	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.age
 codex	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 codex	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 codex	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+codex	global	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 codex	global	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 codex	global	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 codex	global	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -746,6 +751,7 @@ codex	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.ag
 codex	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 codex	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 codex	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+codex	project	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 codex	project	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 codex	project	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 codex	project	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -1049,6 +1055,7 @@ cursor	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.ag
 cursor	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 cursor	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 cursor	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+cursor	global	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 cursor	global	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 cursor	global	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 cursor	global	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -1176,6 +1183,7 @@ cursor	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.a
 cursor	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 cursor	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 cursor	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+cursor	project	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 cursor	project	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 cursor	project	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 cursor	project	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -1429,6 +1437,7 @@ copilot	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.a
 copilot	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 copilot	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 copilot	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+copilot	global	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 copilot	global	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 copilot	global	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 copilot	global	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
@@ -1556,6 +1565,7 @@ copilot	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.
 copilot	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 copilot	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 copilot	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
+copilot	project	file	guard_idle_tail.py	hooks/guard_idle_tail.py	.agents/arsenal-hooks/guard_idle_tail.py	-
 copilot	project	file	guard_lessons.py	hooks/guard_lessons.py	.agents/arsenal-hooks/guard_lessons.py	-
 copilot	project	file	guard_lessons_docs.py	hooks/guard_lessons_docs.py	.agents/arsenal-hooks/guard_lessons_docs.py	-
 copilot	project	file	guard_limits.py	hooks/guard_limits.py	.agents/arsenal-hooks/guard_limits.py	-
