@@ -6,7 +6,7 @@ Usage:
       Runs the command (no shell; pass `sh -c '...'` for one) with a timeout (default 600 s), keeping the last
       64 KB of its output. A red run is a real failure: a non-zero exit that is not a launch failure (127 not
       found, 126 not executable, 124 or 129-159 a timeout or signal seen through a shell, pytest 4 or 5 when no
-      test ran, a signal, the timeout). Only the exit code is judged: a runner that fails without running a test
+      test ran, a signal, the timeout). Only the exit code is judged, and that something was printed: a runner that fails without running a test
       (a module name typo under unittest) still counts as red, and --verify cannot tell either, since it fails
       the same way: read the red output before committing. The trailer proves a failing command, not a failing assertion:
       a missing package, an import error or a runner that could not start fails too, so a reviewer reads the recorded
@@ -37,7 +37,7 @@ Usage:
       --verify runs a command taken from the commit: use it only where the branch's tests would run anyway.
       A recorded digest of empty output (an older tdd.py, or a hand-typed trailer) is named as a finding; it refuses nothing.
       --json prints {"result": "ok"|"exempt"|"refused", "branch", "first_commit", "problems", "findings", "exempt_reason"}.
-Exit codes: red: 0 trailer printed, 1 the tests pass, 2 launch failure, usage or interrupted. check: 0 ok or exempt,
+Exit codes: red: 0 trailer printed, 1 the tests pass, 2 launch failure, nothing printed, usage or interrupted. check: 0 ok or exempt,
   1 refused, 2 usage, git error or interrupted (Ctrl-C or SIGTERM stops the test command and removes the worktree).
   Never changes the repository. Standard library only; Python 3.10+.
 """

@@ -22,7 +22,7 @@ Test-Red: 1 sha256:3f0c...e9 pytest tests/test_refunds.py
 
 | Field | Meaning |
 | :--- | :--- |
-| exit code | The runner's non-zero exit. 126, 127, 124 and 129 to 159 (a timeout or signal seen through a shell), pytest's 4 and 5 (no test ran), a signal and the timeout are launch failures, never red (exit 2). Only the exit code is judged: a unittest module name typo still counts as red, so let `--verify` re-run it. A runner that exits with its failure count (mocha) can reach 124 to 159: wrap it as `sh -c '<runner> \|\| exit 1'`. |
+| exit code | The runner's non-zero exit. 126, 127, 124 and 129 to 159 (a timeout or signal seen through a shell), pytest's 4 and 5 (no test ran), a signal and the timeout are launch failures, never red (exit 2). Only the exit code is judged, and that something was printed: a unittest module name typo still counts as red, so let `--verify` re-run it. A runner that exits with its failure count (mocha) can reach 124 to 159: wrap it as `sh -c '<runner> \|\| exit 1'`. |
 | `sha256:` | Digest of the last 4 KB of output after removing colours, timings (`0.12s`, `12 ms`, `1m2s`) and temp paths, so the same failure gives the same digest on a re-run. |
 | command | Shell-quoted. No shell is used: pass `sh -c '...'` for pipes. Run below the repository top, it is recorded as `sh -c 'cd <dir> \|\| exit 127; exec <command>'`, so `--verify` runs it in the same directory. It must fit on one line. |
 
