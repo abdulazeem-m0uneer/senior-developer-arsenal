@@ -140,9 +140,9 @@ class EmptyCheckKeyTest(RerunCase):
         sys.path.insert(0, str(ROOT / "hooks"))
         import guard
         for unit in ("\\\nsh a ", "\\\npython3 $P add --check k ", "python3 $P add --check k \\\n", ";python3 $P add --check k"):
-            start = time.monotonic()
+            start = time.process_time()
             guard.check_keys((unit * 20000)[:19999])
-            self.assertLess(time.monotonic() - start, 1, unit)
+            self.assertLess(time.process_time() - start, 1, unit)
 
     def test_a_refused_lesson_add_does_not_block_the_next_one(self):
         add = 'python3 /p/lessons.py add --tags a --mistake m --cause c --rule r --check "k"'

@@ -4,6 +4,13 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.41.1] - 2026-11-29
+
+### Fixed
+
+- `merge_slot.py`: checks of GitHub Actions jobs that never started (a billing block) no longer cost a PR the slot when the caller has proved it: `may-update --never-started HEAD:JOBS` names the head and the job ids, which then do not count as failed for that PR while it holds or waits. Any other failed check, a rerun (a new job id), another head and another PR count as before (#82).
+- `merge_slot.py`: `may-update --holder-pid PID` frees the slot once that process ended and lets `--slot-minutes` cover a long gate; such a holder is not overtaken while its process runs, and a long lease asked for by one PR no longer applies to another (#82).
+
 ## [1.41.0] - 2026-11-29
 
 ### Added
@@ -571,6 +578,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.41.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/82
 [1.41.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/81
 [1.40.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/80
 [1.39.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/79

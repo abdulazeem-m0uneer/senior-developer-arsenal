@@ -21,6 +21,16 @@ Commands:
                           asking PR under the lock (already claimed: full lease), so a second caller gets 1;
                           the first call of a PR granted from the queue CLAIMS it and starts the full lease;
                           exit 1: hold, another PR holds the slot or this PR waits behind others
+                          --never-started HEAD:JOB[,JOB...]: the caller has proved that these GitHub Actions jobs of
+                          that full head sha never started (a billing block). They then do not count as failed
+                          for this PR while it holds or waits for the slot, in every caller's refresh, and a
+                          running check does not let another PR overtake it. Any other failed check, a rerun (a
+                          new job id) and a new head count as always. The caller is trusted: pass it only after
+                          that proof;
+                          --holder-pid PID: the next call frees the slot once that process of this machine and pid
+                          namespace has ended, and --slot-minutes renews the lease when it would end later; give a
+                          lease that covers the longest gate. Such a holder is never overtaken. Linux keeps the start time, so a reused pid does not
+                          count; macOS knows only whether the pid runs; on Windows only the lease ends the slot
   release <pr>            the holder ends its slot (after the merge, or giving up); a non-holder is refused (1);
                           a PR that did hold it and was since dropped (found MERGED or CLOSED, by this or any
                           other command) is released too, exit 0 ("already merged"), so
@@ -75,6 +85,7 @@ import functools
 import json
 import os
 import re
+import socket
 import sys
 import time
 from pathlib import Path
@@ -99,7 +110,11 @@ CLEAN_GREEN, READY, PENDING, STALE, UNKNOWN, FAILED = "clean", "ready", "pending
 # that ended red.
 FAILED_STATES = ("FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "ERROR")
 FAILED_MAX = 50  # failed heads remembered, so an ask on the head that failed is refused
+WINDOWS = os.name == "nt"
+SLOT_MINUTES = 40.0  # the default --slot-minutes
 TIP_SHA = re.compile(r"[0-9a-f]{40}")
+PROOF = re.compile(r"([0-9a-f]{40}):([0-9]+(?:,[0-9]+)*)")
+JOB_URL = re.compile(r"https://github\.com/[^/]+/[^/]+/actions/runs/[0-9]+/job/([0-9]+)")
 PENDING_MERGE_STATES = ("BLOCKED", "UNSTABLE", "BEHIND", "DIRTY", "HAS_HOOKS", "DRAFT")
 RUNNING = ("QUEUED", "IN_PROGRESS", "WAITING", "PENDING", "REQUESTED")  # a check run with no conclusion yet
 API_REPO = "{owner}/{repo}"  # gh api fills these from the current repository
@@ -175,6 +190,16 @@ def _is_go_ahead(item):
     return item is None or (isinstance(item, dict) and isinstance(item.get("pr"), int) and isinstance(item.get("n"), int))
 
 
+def _is_process(item):
+    return (isinstance(item, dict) and isinstance(item.get("pid"), int) and isinstance(item.get("host"), str)
+            and isinstance(item.get("space"), str) and isinstance(item.get("started"), str))
+
+
+def _is_proof(item):
+    return (isinstance(item, dict) and isinstance(item.get("head"), str) and isinstance(item.get("jobs"), list)
+            and all(isinstance(job, str) for job in item["jobs"]))
+
+
 def load(path):
     path = Path(path)
     if not path.exists():
@@ -184,8 +209,10 @@ def load(path):
         holder, queue, refusals = state["holder"], state["queue"], state["refusals"]
         gone = state.setdefault("gone", [])
         ready_first = state.setdefault("ready_first", new_ready_first())
-        failed = state.get("failed", {})
+        failed, proofs = state.get("failed", {}), state.get("never_started", {})
         valid = ((holder is None or _is_entry(holder, ("lane", "granted_at", "expires_at")))
+                 and (holder is None or "process" not in holder or _is_process(holder["process"]))
+                 and isinstance(proofs, dict) and all(_is_proof(proof) for proof in proofs.values())
                  and isinstance(queue, list)
                  and all(_is_entry(q, ("lane", "queued_at", "refusals")) for q in queue)
                  and isinstance(refusals, dict) and all(isinstance(v, int) for v in refusals.values())
@@ -237,6 +264,22 @@ def overtaken(state):
 def unmark_overtaken(state, pr):
     state["ready_first"]["overtaken"] = [p for p in overtaken(state) if p != pr]
     state["ready_first"]["leases"].pop(str(pr), None)
+
+
+def never_started(check, proof):
+    """A failed check that is one of the jobs proved never started."""
+    match = JOB_URL.fullmatch(str(check.get("detailsUrl") or ""))
+    return check.get("conclusion") == "FAILURE" and bool(match) and match.group(1) in proof["jobs"]
+
+
+def judge_proven(view, proof):
+    """judge_view, where the failed jobs proved never started on this very head are not counted and a running check
+    is no reason to overtake."""
+    rollup = view.get("statusCheckRollup")
+    if not proof or proof["head"] != view.get("headRefOid") or not isinstance(rollup, list):
+        return judge_view(view)
+    verdict, names = judge_view({**view, "statusCheckRollup": [c for c in rollup if not never_started(c, proof)]})
+    return (UNKNOWN, []) if verdict == PENDING else (verdict, names)
 
 
 def judge_view(view):
@@ -311,7 +354,7 @@ def is_fresh(view, repo, runner, tips):
     return bool(started and pushed) and started > max(committed, pushed)
 
 
-def read_view(number, repo, runner):
+def read_view(number, repo, runner, proof=None):
     """(state, readiness, why, view): state is 'MERGED', 'CLOSED', 'OPEN', or None when gh did not give a clear
     answer; readiness is CLEAN_GREEN, PENDING, FAILED (why names the failed checks) or UNKNOWN (freshness is not
     asked here)."""
@@ -321,7 +364,7 @@ def read_view(number, repo, runner):
         return None, UNKNOWN, text.strip(), {}
     try:
         view = json.loads(text)
-        readiness, failed = judge_view(view)
+        readiness, failed = judge_proven(view, proof)
         return view.get("state"), readiness, ", ".join(failed), view
     except (ValueError, AttributeError):
         return None, UNKNOWN, "unreadable gh answer", {}
@@ -388,13 +431,67 @@ def asker_for(state, options):
     return None if options.pr in known else {"pr": options.pr, "lane": options.lane}
 
 
-def look_up(state, asker, repo, runner):
+def proofs_known(state, options):
+    """{pr: proof} of the jobs proved never started: the recorded ones and this call's own."""
+    own = getattr(options, "never_started", None)
+    return {**state.get("never_started", {}), **({str(options.pr): own} if own else {})}
+
+
+def keep_proofs(state, options, verdicts, seen):
+    """Record the proofs of the PRs that hold or wait for the slot on the proved head; forget the others. A proof
+    recorded since gh was asked (it differs from `seen`) stays: the head read before it says nothing about it."""
+    heads = {str(entry["pr"]): head for entry, _, _, _, head in verdicts}
+    live, recorded = {str(entry["pr"]) for entry in watched(state)}, state.get("never_started", {})
+    kept = {pr: proof for pr, proof in proofs_known(state, options).items() if pr in live
+            and ((heads.get(pr) or proof["head"]) == proof["head"]
+                 or (recorded.get(pr) == proof and seen.get(pr) != proof))}
+    if kept or "never_started" in state:
+        state["never_started"] = kept
+
+
+def pid_namespace():
+    """Pids mean the same only inside one namespace ('' where there is none)."""
+    try:
+        return os.readlink("/proc/self/ns/pid")
+    except OSError:
+        return ""
+
+
+def process_record(pid):
+    """What identifies a running process of this machine, or None when it is not running."""
+    record = {"pid": pid, "host": socket.gethostname(), "space": pid_namespace(), "started": ""}
+    if WINDOWS:  # no probe that is safe there: judged by the lease
+        return record
+    try:
+        fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace").rpartition(")")[2].split()
+        if fields[0] in "ZX":  # ended, not yet collected by its parent
+            return None
+        record["started"] = fields[19]
+    except (OSError, IndexError):
+        try:
+            os.kill(pid, 0)
+        except (ProcessLookupError, OverflowError):
+            return None
+        except OSError:
+            pass  # it runs as another user
+    return record
+
+
+def has_ended(process):
+    """The holder's process is known to have ended (another machine's or namespace's, or none recorded: not known)."""
+    if not process or (process["host"], process["space"]) != (socket.gethostname(), pid_namespace()):
+        return False
+    now = process_record(process["pid"])
+    return now is None or bool(now["started"] and process["started"] and now["started"] != process["started"])
+
+
+def look_up(state, asker, repo, runner, proofs):
     """[(entry, state or None, readiness, why, head)] for the holder, the queue and the asker. Slow: runs outside the lock.
 
     The views come first. Freshness is asked only when an overtake is possible: the holder-to-be is PENDING and
     not protected; then the candidates in queue order (the asker last), stopping at the first fresh one."""
     entries = watched(state) + ([asker] if asker else [])
-    rows = [[entry, *read_view(entry["pr"], repo, runner)] for entry in entries]
+    rows = [[entry, *read_view(entry["pr"], repo, runner, proofs.get(str(entry["pr"])))] for entry in entries]
     alive = [row for row in rows if row[1] not in DEAD and row[0] is not asker]
     place = next((i for i, row in enumerate(alive) if not (row[1] == "OPEN" and row[2] == FAILED)), len(alive))
     holder = alive[place] if alive[place:] else None  # a failed holder or queue head loses the slot to the next
@@ -408,7 +505,7 @@ def look_up(state, asker, repo, runner):
     return [(entry, found, readiness, why, view.get("headRefOid")) for entry, found, readiness, why, view in rows]
 
 
-def refresh(state, now, options, verdicts, go_ahead_seen, say, warn):
+def refresh(state, now, options, verdicts, go_ahead_seen, seen, say, warn):
     """Apply gh verdicts only to entries still in the state unchanged, then expiry, then the grant. Returns the
     failed rows (see failed_rows), which every later grant in this call skips."""
     for entry, found, _, why, _ in verdicts:
@@ -429,9 +526,12 @@ def refresh(state, now, options, verdicts, go_ahead_seen, say, warn):
     if holder and not holder.get("claimed", True) and holder["pr"] in overtaken(state) and not holder.get("returned"):
         # an older merge_slot.py granted this overtaken PR its claim window: keep the place it was promised
         holder["claimed"] = True
-        holder["expires_at"] = stamp(parse(holder["granted_at"]) + dt.timedelta(minutes=options.slot_minutes))
+        minutes = options.slot_minutes
+        if getattr(options, "pr", None) != holder["pr"]:
+            minutes = min(minutes, SLOT_MINUTES)  # a long lease is the asker's own
+        holder["expires_at"] = stamp(parse(holder["granted_at"]) + dt.timedelta(minutes=minutes))
         state["ready_first"]["leases"].pop(str(holder["pr"]), None)
-        say(f"claimed: #{holder['pr']} was overtaken and keeps its place for {options.slot_minutes:g} min")
+        say(f"claimed: #{holder['pr']} was overtaken and keeps its place for {minutes:g} min")
     if holder and now >= parse(holder["expires_at"]):
         claimed = holder.get("claimed", True)
         say(f"expired: #{holder['pr']} ({holder['lane']}) " +
@@ -439,7 +539,11 @@ def refresh(state, now, options, verdicts, go_ahead_seen, say, warn):
              f"did not claim its grant by {holder['expires_at']}"))
         forget(state, holder["pr"], "expired" if claimed else "unclaimed", now)
         state["holder"] = None
-    failed = failed_rows(state, verdicts, go_ahead_seen)
+    if state["holder"] and has_ended(state["holder"].get("process")):
+        say(f"freed: #{state['holder']['pr']} ({state['holder']['lane']}) its process {state['holder']['process']['pid']} ended")
+        forget(state, state["holder"]["pr"], "ended", now)
+        state["holder"] = None
+    failed = failed_rows(state, verdicts, go_ahead_seen, seen)
     if state["holder"] and failed_row(failed, state["holder"]):
         lose_slot(state, state["holder"], failed_row(failed, state["holder"]), now, say)
     prune_gone(state, now)
@@ -480,13 +584,17 @@ def remember_failed(state, number, head):
         del heads[old]
 
 
-def failed_rows(state, verdicts, go_ahead_seen):
+def failed_rows(state, verdicts, go_ahead_seen, seen):
     """{pr: verdict} of the open PRs whose required checks all ended and at least one failed: a holder among them
     loses the slot at once and a queued one is skipped at every grant, neither kept in the queue (it asks again after
-    a fix push, see refuse_failed). Empty when a lane got a go-ahead since gh was asked: its yes stands."""
+    a fix push, see refuse_failed). Empty when a lane got a go-ahead since gh was asked: its yes stands. A PR whose
+    proof was recorded by another call since gh was asked (it differs from `seen`) is not judged: its checks were
+    read without it."""
     if state["ready_first"]["go_ahead"] != go_ahead_seen:
         return {}
-    return {v[0]["pr"]: v for v in verdicts if v[1] == "OPEN" and v[2] == FAILED}
+    recorded = state.get("never_started", {})
+    return {v[0]["pr"]: v for v in verdicts if v[1] == "OPEN" and v[2] == FAILED
+            and recorded.get(str(v[0]["pr"])) in (None, seen.get(str(v[0]["pr"])))}
 
 
 def failed_row(failed, entry):
@@ -523,13 +631,14 @@ def refuse_failed(state, options, verdicts, say):
 
 
 def overtake(state, readiness, now, claim_minutes, say, asker=None):
-    """Ready first: the first queued PR that is READY takes the slot from a holder that is PENDING.
+    """Ready first: the first queued PR that is READY takes the slot from a holder that is PENDING and not bound to
+    a process (--holder-pid: its gate runs now, and refresh() has freed the slot of one that ended).
 
     The holder goes back to the queue head, after earlier overtaken holders, and is protected once it returns.
     An overtaken PR that overtakes back returns the same way (grant_claim), so it is never upgraded as an older
     writer's grant."""
     holder = state["holder"]
-    if not holder or holder["pr"] in overtaken(state) or readiness.get(holder["pr"]) != PENDING:
+    if not holder or holder.get("process") or holder["pr"] in overtaken(state) or readiness.get(holder["pr"]) != PENDING:
         return
     first = next((q for q in [*state["queue"], *([asker] if asker else [])] if readiness.get(q["pr"]) == READY), None)
     if not first:
@@ -580,6 +689,14 @@ def stamp_go_ahead(state, pr):
     state["ready_first"]["go_ahead"] = {"pr": pr, "n": last["n"] + 1 if last else 1}
 
 
+def bind(holder, options, now):
+    """Tie the slot to the asking process and let its lease cover --slot-minutes from now."""
+    if options.process:
+        holder["process"] = options.process
+        until = now + dt.timedelta(minutes=options.slot_minutes)
+        holder["expires_at"] = stamp(max(parse(holder["expires_at"]), until))
+
+
 def cmd_may_update(state, options, now, say, failed):
     holder, pr = state["holder"], options.pr
     if holder and holder["pr"] == pr:
@@ -587,12 +704,14 @@ def cmd_may_update(state, options, now, say, failed):
             holder["claimed"] = True
             holder["expires_at"] = stamp(now + dt.timedelta(minutes=options.slot_minutes))
             say(f"claimed: #{pr} holds the slot for {options.slot_minutes:g} min")
+        bind(holder, options, now)
         stamp_go_ahead(state, pr)
         say(f"yes: #{pr} holds the slot until {holder['expires_at']}: update, wait for CI, merge, then release")
         return 0
     places = [q["pr"] for q in state["queue"]]
     if not holder and not places:
         grant(state, pr, options.lane, now, options.slot_minutes, say, claimed=True)
+        bind(state["holder"], options, now)
         stamp_go_ahead(state, pr)
         say(f"yes: nobody contended, so #{pr} now holds the slot until {state['holder']['expires_at']} "
             "(update, wait for CI, merge, then release; it also ends at expiry)")
@@ -618,6 +737,7 @@ def cmd_release(state, options, now, say, failed):
             state["gone"].remove(past)
             say(f"released: #{options.pr} " + (f"(already {past['reason']})" if past["reason"] in ("merged", "closed")
                                               else "(its checks failed)" if past["reason"] == "failed"
+                                              else "(its process ended)" if past["reason"] == "ended"
                                               else "(slot had expired)"))
             return 0
         who = f"#{holder['pr']} holds it" if holder else "nobody holds it"
@@ -664,12 +784,19 @@ COMMANDS = {"refused": cmd_refused, "request": cmd_request, "may-update": cmd_ma
             "release": cmd_release, "status": cmd_status}
 
 
+def proof_value(text):
+    match = PROOF.fullmatch(text)
+    if not match:
+        raise argparse.ArgumentTypeError("must be <40-character head sha>:<job id>[,<job id>...]")
+    return {"head": match.group(1), "jobs": match.group(2).split(",")}
+
+
 def build_parser():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--state", help=f"state file (default <bus dir>/{STATE_NAME})")
     common.add_argument("--bus-dir", default=DEFAULT_BUS_DIR)
     common.add_argument("-R", "--repo", help="owner/repo for gh (default: the current repository)")
-    common.add_argument("--slot-minutes", type=float, default=40.0, help="how long a grant lasts")
+    common.add_argument("--slot-minutes", type=float, default=SLOT_MINUTES, help="how long a grant lasts")
     common.add_argument("--claim-minutes", type=float, default=10.0,
                         help="how long a PR granted from the queue has to claim it with may-update")
     common.add_argument("--gh-timeout", type=float, default=merge_green.GH_TIMEOUT, help="seconds for one gh call")
@@ -682,6 +809,9 @@ def build_parser():
             one.add_argument("--lane", required=True)
         if name == "may-update":
             one.add_argument("--lane", default="", help="recorded when this call takes a free slot")
+            one.add_argument("--never-started", type=proof_value, metavar="HEAD:JOBS",
+                             help="jobs of that head the caller proved never started: not counted as failed")
+            one.add_argument("--holder-pid", type=int, help="free the slot when this process ends")
         if name == "refused":
             one.add_argument("--after", type=int, default=2, help="refusals before the PR joins the queue")
     sub.add_parser("status", parents=[common]).add_argument("--json", action="store_true")
@@ -700,12 +830,18 @@ def main(argv=None, runner=None, out=print, err=None):
         parser.error("pr must be a positive number")
     if getattr(options, "after", 1) < 1:
         parser.error("--after must be at least 1")
+    pid = getattr(options, "holder_pid", None)
+    if pid is not None and pid < 1:
+        parser.error("--holder-pid must be a positive number")
     if options.command == "reset" and not options.yes:
         parser.error("reset clears the holder and the queue: add --yes")
     runner = runner or functools.partial(merge_green.run_gh, timeout=options.gh_timeout)
     path = Path(options.state) if options.state else Path(options.bus_dir) / STATE_NAME
     try:
         clock()  # fail early on an unreadable MERGE_SLOT_NOW
+        options.process = process_record(pid) if pid else None
+        if pid and not options.process:
+            raise SlotError(f"--holder-pid {pid} is not running")
         if options.command == "reset":
             with locked(path):
                 save(path, empty_state())
@@ -714,14 +850,16 @@ def main(argv=None, runner=None, out=print, err=None):
         with locked(path):  # short: read the entries to ask gh about
             snapshot = load(path)
             go_ahead_seen = snapshot["ready_first"]["go_ahead"]
-        verdicts = look_up(snapshot, asker_for(snapshot, options), options.repo, runner)  # slow: no lock held
+        seen, proofs = snapshot.get("never_started", {}), proofs_known(snapshot, options)
+        verdicts = look_up(snapshot, asker_for(snapshot, options), options.repo, runner, proofs)  # slow: no lock held
         with locked(path):  # re-read, because another lane may have written meanwhile
             state = load(path)
             before = json.dumps(state, sort_keys=True)
             now = clock()  # gh may have been slow: expiry and grant stamps use the time after it
-            failed = refresh(state, now, options, verdicts, go_ahead_seen, out, err)
+            failed = refresh(state, now, options, verdicts, go_ahead_seen, seen, out, err)
             code = (EXIT_HOLD if refuse_failed(state, options, verdicts, out)
                     else COMMANDS[options.command](state, options, now, out, failed))
+            keep_proofs(state, options, verdicts, seen)
             if json.dumps(state, sort_keys=True) != before:
                 save(path, state)
             return code
