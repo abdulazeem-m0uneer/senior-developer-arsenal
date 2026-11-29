@@ -157,6 +157,11 @@ RULES = r"""Built-in rules:
                      fflush, sed without -u, grep or rg without --line-buffered, jq without --unbuffered, python -c
                      without -u or flush, perl -e without $|. stdbuf counts where it works (not for mawk or Rust
                      coreutils). A Bash source under `timeout` passes. Fails open. See guard_buffered_follow.py.
+  idle-tail          off until a registry entry names it (give it "min_version": "1.42.0"). Bash: tail with a follow flag
+                     whose only file is /dev/null (a sleep or a wait that stays behind when its shell is gone), in any
+                     option order, with --pid, behind timeout or setsid, in sh -c and in <( ). A real file, a
+                     redirection to or from /dev/null and a container's own command pass. Not covered: script files and
+                     here-documents. See guard_idle_tail.py.
   durable-path       off until a registry entry names it (give it "min_version": "1.33.5"). Bash: work scheduled to run
                      later whose script is under /tmp/ or in a scratchpad (a path with /scratchpad/, or a glob of the
                      entry's "scratch" list): systemd-run with --on-calendar, --on-active, --on-boot, --on-startup,
@@ -233,6 +238,6 @@ to 40 characters; oom-first and commit-then-push read the session state file onc
 `systemd-analyze calendar` (2 s at most) only for a Write, Edit or MultiEdit of a .timer file holding OnCalendar=
 values, and reads the edited unit file (256 KB at most) only for an edit of a .timer or .service file; live-script
 reads /proc (at most 2000 of this user's pids, 50 ms) for a Write, Edit or MultiEdit of an existing file;
-dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow and tool-result-read are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
+dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail and tool-result-read are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
 unit, crontab or at file for an Edit, 256 KB at most).
 """

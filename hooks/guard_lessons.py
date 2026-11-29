@@ -58,6 +58,7 @@ import guard_container_limits
 import guard_destructive as shell
 import guard_dry_run_chain
 import guard_durable_path
+import guard_idle_tail
 import guard_live_script
 import guard_oom
 import guard_outer_timeout
@@ -129,7 +130,7 @@ OOM_TIMEOUT = ('; or, if it ran out its timeout limit, confirm that with python3
 # off until a registry entry names it
 OPT_IN = frozenset(("rerun-after-red", "shell-syntax", "unseen-hash", "typed-sha", "oom-first", "timer-safety",
                     "live-script", "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read",
-                    "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow"))
+                    "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail"))
 ENTRY_KEYS = {"rule", "lesson", "reason", "enabled", "programs", "min_version", "workweek", "exceptions", "approvers",
               "shell", "window_mb", "allow", "guessed_times", "confirm", "hint", "no_queue_env", "paths", "scratch",
               "compose_project"}
@@ -438,29 +439,13 @@ def secret_in_message(cmd, entry):
 
 
 BUILT_IN = {"pgrep-wait-loop": pgrep_wait_loop, "hook-bypass": hook_bypass, "help-probe": help_probe,
-            "secret-in-message": secret_in_message, "rerun-after-red": rerun_after_red,
-            "pipe-exit": lambda cmd, entry: False,  # judged on the whole command: see pipe_exit
-            "calendar": lambda cmd, entry: False,  # judged on the text a call sends: see outbound_hit
-            "unseen-hash": lambda cmd, entry: False, "typed-sha": lambda cmd, entry: False,
-            "oom-first": lambda cmd, entry: False,  # judged on the whole command against the session: see judge
-            "timer-safety": lambda cmd, entry: False,  # judged on the whole command and on unit file writes
-            "live-script": lambda cmd, entry: False,  # judged on file writes only: see judge_outbound
-            "dry-run-chain": lambda cmd, entry: False,  # judged on the order of the whole command's runs
-            "outer-timeout": lambda cmd, entry: False,  # judged on the wrappers of the whole command
-            "wait-on-text": lambda cmd, entry: False,  # judged on the conditions of the whole command's loops
-            "durable-path": lambda cmd, entry: False,  # judged on the whole command's scheduling and on file writes
-            "tool-result-read": lambda cmd, entry: False,  # judged on Read calls only: see judge_outbound
-            "unseen-time": lambda cmd, entry: False,  # judged on the text a call sends: see outbound_hit
-            "container-limits": lambda cmd, entry: False,  # judged on the whole command's container runs
-            "commit-then-push": lambda cmd, entry: False,  # judged on the order of the whole command's runs
-            "replace-dollar": lambda cmd, entry: False,  # judged on the JavaScript the whole command runs
-            "buffered-follow": lambda cmd, entry: False,  # judged on the whole command's pipelines, Monitor calls too
-            "shell-syntax": lambda cmd, entry: False}  # judged on the whole command first: see judge
+            "secret-in-message": secret_in_message, "rerun-after-red": rerun_after_red}
 OUTBOUND = ("calendar", "unseen-hash", "unseen-time")
 UNSEEN_RULES = ("unseen-hash", "unseen-time")  # the outbound rules that read the session transcript
 WHOLE_COMMAND = frozenset(("pipe-exit", "shell-syntax", "typed-sha", "oom-first", "timer-safety", "live-script",
                            "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read", "container-limits",
-                           "commit-then-push", "replace-dollar", "buffered-follow") + OUTBOUND)
+                           "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail") + OUTBOUND)
+BUILT_IN.update(dict.fromkeys(WHOLE_COMMAND, lambda cmd, entry: False))  # judged by their own code: see judge, judge_outbound
 
 
 def has_word(args, word, long_value=False):
@@ -980,9 +965,9 @@ def judge(command, cwd, session=None, is_check=None, transcript=None, agent_id=N
             problem = guard_buffered_follow.problem(command)
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
-        if name in ("wait-on-text", "durable-path", "container-limits", "replace-dollar"):
+        if name in ("wait-on-text", "durable-path", "container-limits", "replace-dollar", "idle-tail"):
             problem = {"wait-on-text": guard_wait_on_text, "durable-path": guard_durable_path,
-                       "container-limits": guard_container_limits, "replace-dollar": guard_replace_dollar}[name].problem(command, entry, commands)
+                       "container-limits": guard_container_limits, "replace-dollar": guard_replace_dollar, "idle-tail": guard_idle_tail}[name].problem(command, entry, commands)
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
         if ((name == "pipe-exit" and pipe_exit(command, is_check))
