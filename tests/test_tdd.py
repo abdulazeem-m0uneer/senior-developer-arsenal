@@ -90,6 +90,28 @@ class RedTests(unittest.TestCase):
         self.assertIn("the tests pass: a red run needs a test that fails before the code", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_a_failing_run_without_output_is_refused(self):
+        """Its output went to a file (`... > red.log`): the digest of nothing is no evidence of a failing test."""
+        for code in ("import sys; sys.exit(1)", "import sys; print(' \\n\\n\\t '); sys.exit(1)",
+                     "import sys; print('\\x1b[31m\\x1b[0m'); sys.exit(1)"):
+            result = tdd("red", "--", *py_command(code))
+            self.assertEqual((result.returncode, result.stdout), (2, ""), code)
+            self.assertIn("printed nothing", result.stderr)
+        result = tdd("red", "--", "sh", "-c", "echo FAILED > /dev/null; exit 1")
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+
+    def test_one_character_of_output_is_enough(self):
+        self.assertEqual(tdd("red", "--", *py_command("import sys; print('x'); sys.exit(1)")).returncode, 0)
+
+    def test_a_passing_run_without_output_still_says_the_tests_pass(self):
+        result = tdd("red", "--", *py_command("pass"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the tests pass", result.stderr)
+
+    def test_the_header_says_what_a_trailer_proves(self):
+        text = " ".join((ROOT / ".agents/skills/test-every-change/scripts/tdd.py").read_text(encoding="utf-8").split())
+        self.assertIn("proves a failing command, not a failing assertion", text)
+
     def test_command_not_found_is_a_launch_failure(self):
         result = tdd("red", "--", "/nonexistent/no-such-runner", "x")
         self.assertEqual(result.returncode, 2)
@@ -206,11 +228,12 @@ class RedTests(unittest.TestCase):
                 result = tdd("red", "--", "sh", "-c", f"exit {code}")
                 self.assertEqual(result.returncode, 2, result.stdout)
                 self.assertNotIn("Test-Red", result.stdout)
+                self.assertIn("could not run", result.stderr)  # a launch failure, not "printed nothing"
 
     def test_other_non_zero_exits_are_red(self):
         for code in (1, 2, 4, 5, 123, 125, 128, 160, 255):
             with self.subTest(code=code):
-                result = tdd("red", "--", "sh", "-c", f"exit {code}")
+                result = tdd("red", "--", "sh", "-c", f"echo FAILED; exit {code}")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertTrue(result.stdout.startswith(f"Test-Red: {code} "))
 
@@ -218,9 +241,9 @@ class RedTests(unittest.TestCase):
         for code, expected in ((4, 2), (5, 2), (1, 0)):
             with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
                 fake = Path(tmp) / "pytest"
-                fake.write_text(f"#!/bin/sh\nexit {code}\n")
+                fake.write_text(f"#!/bin/sh\necho FAILED\nexit {code}\n")
                 fake.chmod(0o755)
-                (Path(tmp) / "pytest.py").write_text(f"raise SystemExit({code})\n")
+                (Path(tmp) / "pytest.py").write_text(f"print('FAILED')\nraise SystemExit({code})\n")
                 self.assertEqual(tdd("red", "--", str(fake), "tests/x.py").returncode, expected)
                 self.assertEqual(tdd("red", "--", PY, "-m", "pytest", cwd=tmp).returncode, expected)
 
@@ -273,7 +296,7 @@ class RedTests(unittest.TestCase):
             repo = Repo(Path(os.path.realpath(tmp)) / "repo")
             api = repo.path / "packages" / "api"
             api.mkdir(parents=True)
-            command = py_command("raise SystemExit(1)")
+            command = py_command("print('FAILED'); raise SystemExit(1)")
             line = tdd("red", "--", *command, cwd=api).stdout.strip()
             recorded = line.split(" ", 3)[3]
             self.assertEqual(shlex.split(recorded),
@@ -322,7 +345,7 @@ class Repo:
         return self.git("rev-parse", "HEAD")
 
 
-TEST_FILE = "import pathlib, sys\nsys.exit(0 if pathlib.Path('app.py').exists() else 1)\n"
+TEST_FILE = "import pathlib, sys\nprint('FAILED')\nsys.exit(0 if pathlib.Path('app.py').exists() else 1)\n"
 RED_COMMAND = shlex.join([PY, "tests/test_app.py"])
 
 
@@ -357,6 +380,32 @@ class CheckTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("ok", result.stdout)
+
+    def test_an_empty_output_digest_is_named_and_does_not_refuse(self):
+        empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"  # sha256 of nothing
+        self.tdd_branch(trailer=f"1 sha256:{empty} {RED_COMMAND}")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ok", result.stdout)
+        self.assertIn("finding: the recorded red run printed nothing", result.stdout)
+        report = json.loads(self.check("--json").stdout)
+        self.assertEqual((report["result"], len(report["findings"])), ("ok", 1))
+
+    def test_a_digest_of_output_has_no_finding(self):
+        self.tdd_branch()
+        self.assertNotIn("finding", self.check().stdout)
+        self.assertEqual(json.loads(self.check("--json").stdout)["findings"], [])
+
+    def test_an_empty_output_digest_is_named_next_to_a_refusal(self):
+        self.tdd_branch(first_files={"README.md": "x\n"}, trailer="1 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 x")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("changes no test file", result.stdout)
+        self.assertIn("finding: the recorded red run printed nothing", result.stdout)
+
+    def test_an_exempt_branch_has_no_finding(self):
+        self.tdd_branch(name="docs/app", trailer="1 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 x")
+        self.assertNotIn("finding", self.check().stdout)
 
     def test_first_commit_without_a_test_file_is_refused(self):
         self.tdd_branch(first_files={"app.py": "VALUE = 0\n"})
@@ -783,7 +832,7 @@ class CheckTests(unittest.TestCase):
     def test_json_shape(self):
         first = self.tdd_branch(trailer=None)
         payload = json.loads(self.check("--json").stdout)
-        self.assertEqual(set(payload), {"result", "branch", "first_commit", "problems", "exempt_reason"})
+        self.assertEqual(set(payload), {"result", "branch", "first_commit", "problems", "findings", "exempt_reason"})
         self.assertEqual((payload["result"], payload["branch"], payload["first_commit"]),
                          ("refused", "feat/app", first))
         self.assertEqual(len(payload["problems"]), 1)

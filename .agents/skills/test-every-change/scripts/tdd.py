@@ -8,7 +8,10 @@ Usage:
       found, 126 not executable, 124 or 129-159 a timeout or signal seen through a shell, pytest 4 or 5 when no
       test ran, a signal, the timeout). Only the exit code is judged: a runner that fails without running a test
       (a module name typo under unittest) still counts as red, and --verify cannot tell either, since it fails
-      the same way: read the red output before committing. A runner that exits with its
+      the same way: read the red output before committing. The trailer proves a failing command, not a failing assertion:
+      a missing package, an import error or a runner that could not start fails too, so a reviewer reads the recorded
+      red line and the test it names. A run that printed nothing is refused (exit 2): its output went to a file, and the
+      digest of nothing is no evidence; let the command print. A runner that exits with its
       failure count (mocha) can reach 124-159: wrap it as sh -c '<runner> || exit 1'. On a red run it prints a git
       trailer line and exits 0:
         Test-Red: <exit code> sha256:<digest of the normalised last 4 KB of output> <the command, shell-quoted>
@@ -32,7 +35,8 @@ Usage:
       whose subject has the conventional type feat or fix (the first one is often typed test). Exempt: other branches (docs/, chore/, refactor/, ci/, build/,
       test/, revert/ and anything not feat or fix), a diff against base that touches no source file, an empty range.
       --verify runs a command taken from the commit: use it only where the branch's tests would run anyway.
-      --json prints {"result": "ok"|"exempt"|"refused", "branch", "first_commit", "problems", "exempt_reason"}.
+      A recorded digest of empty output (an older tdd.py, or a hand-typed trailer) is named as a finding; it refuses nothing.
+      --json prints {"result": "ok"|"exempt"|"refused", "branch", "first_commit", "problems", "findings", "exempt_reason"}.
 Exit codes: red: 0 trailer printed, 1 the tests pass, 2 launch failure, usage or interrupted. check: 0 ok or exempt,
   1 refused, 2 usage, git error or interrupted (Ctrl-C or SIGTERM stops the test command and removes the worktree).
   Never changes the repository. Standard library only; Python 3.10+.
@@ -65,6 +69,7 @@ FEATURE_BRANCHES = {"feat", "feature", "fix", "bugfix", "hotfix"}
 EXEMPT_BRANCHES = {"docs", "chore", "refactor", "ci", "build", "test", "revert", "renovate", "dependabot"}
 DEPENDENCY_SUBJECT = re.compile(r"^\w+\((?:deps|deps-dev)\)!?:")  # fix(deps): the update bots' convention
 CONVENTIONAL = re.compile(r"^(\w+)(?:\([^)]*\))?!?:")
+EMPTY_DIGEST = hashlib.sha256(b"").hexdigest()
 TRAILER = re.compile(r"^([1-9]\d*) sha256:([0-9a-f]{64}) (\S.*)$")
 SOURCE_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte", ".go", ".rs",
                    ".java", ".kt", ".kts", ".cs", ".rb", ".php", ".swift", ".m", ".dart", ".scala", ".ex", ".exs", ".lua",
@@ -228,7 +233,12 @@ def cmd_red(args):
     if code == 0:
         print("tdd red: the tests pass: a red run needs a test that fails before the code", file=sys.stderr)
         return 1
-    print(f"Test-Red: {code} sha256:{digest(output)} {recorded}")
+    seen = digest(output)
+    if seen == EMPTY_DIGEST:
+        print(f"tdd red: {quoted} failed (exit {code}) but printed nothing: let it print its output (no redirect to a "
+              "file), so the red run can be read and its digest means something", file=sys.stderr)
+        return 2
+    print(f"Test-Red: {code} sha256:{seen} {recorded}")
     return 0
 
 
@@ -318,13 +328,18 @@ def exempt_reason(branch, subjects, base, head):
     return None
 
 
-def trailer_problem(first):
+def recorded_trailers(first):
     values = [line.strip() for line in
               git("log", "-1", "--format=%(trailers:key=Test-Red,valueonly)", first).splitlines() if line.strip()]
     if not values:
         # git reads no trailer when the line was pasted straight under a prose line; accept it there too
         values = [line[len("Test-Red:"):].strip() for line in git("log", "-1", "--format=%b", first).splitlines()
                   if line.startswith("Test-Red:")]
+    return values
+
+
+def trailer_problem(first):
+    values = recorded_trailers(first)
     if not values:
         return None, "the first commit has no Test-Red trailer: record the failing run with tdd.py red"
     match = TRAILER.match(values[0])
@@ -332,6 +347,12 @@ def trailer_problem(first):
         return None, (f"the first commit's Test-Red trailer is malformed ({values[0][:80]!r}); expected "
                       "'<non-zero exit> sha256:<64 hex> <command>' as printed by tdd.py red")
     return match.group(3), None
+
+
+def empty_output(first):
+    """The recorded digest is the one of an empty output."""
+    match = TRAILER.match((recorded_trailers(first) or [""])[0])
+    return bool(match) and match.group(2) == EMPTY_DIGEST
 
 
 def verify_problem(first, command, timeout):
@@ -443,7 +464,7 @@ def cmd_check(args):
     branch = branch_name(args.branch)
     commits = git("rev-list", "--first-parent", "--no-merges", "--reverse", f"{base}..{head}").split()
     report = {"result": "exempt", "branch": branch, "first_commit": commits[0] if commits else None,
-              "problems": [], "exempt_reason": None}
+              "problems": [], "findings": [], "exempt_reason": None}
     if not commits:
         report["exempt_reason"] = "no commits between base and head"
         return emit(report, args.json)
@@ -458,6 +479,9 @@ def cmd_check(args):
     command, problem = trailer_problem(first)
     if problem:
         problems.append(problem)
+    if empty_output(first):
+        report["findings"].append("the recorded red run printed nothing (its digest is the one of empty output), so "
+                                  "only its exit code is recorded: run the test and read the failure")
     if command and args.verify:
         problem = verify_problem(first, command, args.timeout)
         if problem:
@@ -477,6 +501,9 @@ def emit(report, as_json):
     else:
         print(f"tdd check: refused: first commit {report['first_commit'][:12]} on {report['branch'] or '(detached)'}")
         print("\n".join(f"- {problem}" for problem in report["problems"]))
+    if not as_json:
+        for finding in report["findings"]:
+            print(f"- finding: {finding}")
     return 1 if report["result"] == "refused" else 0
 
 
