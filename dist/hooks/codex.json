@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "python3 \"{{ARSENAL_HOOKS}}/agent_hook.py\" codex SessionStart || python \"{{ARSENAL_HOOKS}}/agent_hook.py\" codex SessionStart",
-            "timeout": 30
+            "timeout": 40
           }
         ]
       }

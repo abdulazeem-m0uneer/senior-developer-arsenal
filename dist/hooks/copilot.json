@@ -6,7 +6,7 @@
         "type": "command",
         "bash": "python3 \"{{ARSENAL_HOOKS}}/agent_hook.py\" copilot SessionStart || python \"{{ARSENAL_HOOKS}}/agent_hook.py\" copilot SessionStart",
         "powershell": "python \"{{ARSENAL_HOOKS}}/agent_hook.py\" copilot SessionStart",
-        "timeoutSec": 30
+        "timeoutSec": 40
       }
     ],
     "agentStop": [

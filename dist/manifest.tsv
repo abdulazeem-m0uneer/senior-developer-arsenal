@@ -119,6 +119,7 @@ antigravity	global	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.gemini/
 antigravity	global	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.gemini/config/arsenal-hooks/guard_unseen_time.py	-
 antigravity	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.gemini/config/arsenal-hooks/guard_wait_on_text.py	-
 antigravity	global	file	session_core.py	hooks/session_core.py	.gemini/config/arsenal-hooks/session_core.py	-
+antigravity	global	file	session_lines.py	hooks/session_lines.py	.gemini/config/arsenal-hooks/session_lines.py	-
 antigravity	global	file	skill_router.py	hooks/skill_router.py	.gemini/config/arsenal-hooks/skill_router.py	-
 antigravity	global	file	core.md	hooks/core.md	.gemini/config/arsenal-hooks/core.md	-
 antigravity	global	file	steps.json	dist/hooks/steps.json	.gemini/config/arsenal-hooks/steps.json	-
@@ -249,6 +250,7 @@ antigravity	project	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents
 antigravity	project	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 antigravity	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 antigravity	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+antigravity	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 antigravity	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 antigravity	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 antigravity	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -363,6 +365,7 @@ gemini	global	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arsen
 gemini	global	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 gemini	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 gemini	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+gemini	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 gemini	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 gemini	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 gemini	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -479,6 +482,7 @@ gemini	project	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arse
 gemini	project	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 gemini	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 gemini	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+gemini	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 gemini	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 gemini	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 gemini	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -641,6 +645,7 @@ codex	global	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arsena
 codex	global	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 codex	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 codex	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+codex	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 codex	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 codex	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 codex	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -769,6 +774,7 @@ codex	project	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arsen
 codex	project	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 codex	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 codex	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+codex	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 codex	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 codex	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 codex	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -1073,6 +1079,7 @@ cursor	global	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arsen
 cursor	global	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 cursor	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 cursor	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+cursor	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 cursor	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 cursor	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 cursor	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -1201,6 +1208,7 @@ cursor	project	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arse
 cursor	project	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 cursor	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 cursor	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+cursor	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 cursor	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 cursor	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 cursor	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -1455,6 +1463,7 @@ copilot	global	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/arse
 copilot	global	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 copilot	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 copilot	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+copilot	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 copilot	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 copilot	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 copilot	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
@@ -1583,6 +1592,7 @@ copilot	project	file	guard_unseen_hash.py	hooks/guard_unseen_hash.py	.agents/ars
 copilot	project	file	guard_unseen_time.py	hooks/guard_unseen_time.py	.agents/arsenal-hooks/guard_unseen_time.py	-
 copilot	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arsenal-hooks/guard_wait_on_text.py	-
 copilot	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
+copilot	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 copilot	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
 copilot	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 copilot	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-

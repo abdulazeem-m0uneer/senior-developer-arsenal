@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.43.0] - 2026-11-30
+
+### Added
+
+- `session-lines` SessionStart hook (`hooks/session_lines.py`): adds one line per source of `$ARSENAL_SESSION_LINES_FILE` or `~/.agents/session-lines.json` (never a project file) to the session's context, so a session starts with local health numbers instead of a stale memory. Each source is an argv list run without a shell, with stdin closed, in a process group that is killed at its timeout (2 s, 5 at most; 7 s and 5 sources in all). The first stdout line is cleaned and cut; a failure prints `no data (exit N | timed out | no output)`, never nothing. Results are cached per source (a hit ends with `(N min old)`; failures for 1 minute at most). An unusable registry (unparsable, not a regular file, foreign owner, writable by group or others) is ignored and named in one line (#85).
+
 ## [1.42.0] - 2026-11-30
 
 ### Added
@@ -590,6 +596,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.43.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/85
 [1.42.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/84
 [1.41.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/83
 [1.41.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/82
