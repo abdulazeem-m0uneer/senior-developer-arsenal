@@ -66,12 +66,25 @@ class NoticeTests(NoticeCase):
     def test_silent_when_everything_is_read(self):
         self.inbox("alpha", [61, 2], mark=6)
         self.assertIsNone(self.run_hook())
-        self.inbox("alpha", [61, 2], mark=99)
-        self.assertIsNone(self.run_hook())
+        self.inbox("alpha", [61, 2], mark=7)
+        self.assertEqual(self.run_hook(), "unread notice is not working: the read mark is past the end of the inbox")
 
     def test_only_message_lines_count(self):
-        self.inbox("alpha", [30], header="# Inbox\n\n2026 is not a line\ntext\n")
+        self.inbox("alpha", [30], header="# Inbox\n\n2026 is not a line\n2026-11-30 notes\n2026-1999 x\ntext\n")
         self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 30 min: run read.sh alpha")
+
+    def test_a_byte_order_mark_windows_line_ends_and_no_final_newline(self):
+        path, now = self.root / ".agents/bus/inbox-alpha.md", dt.datetime.now().astimezone().isoformat(timespec="seconds")
+        for text in (f"\ufeff{now} | x\r\n{now} | y\r\n", f"{now} | x\n{now} | y"):
+            path.write_text(text, encoding="utf-8", newline="")
+            self.assertEqual(self.run_hook(), "bus: 2 unread, oldest 0 min: run read.sh alpha")
+            (self.root / ".agents/bus/mark-alpha.txt").write_text("1\r\n")
+            self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 0 min: run read.sh alpha")
+            (self.root / ".agents/bus/mark-alpha.txt").unlink()
+
+    def test_two_lanes_of_one_session_are_named(self):
+        self.lanes({"alpha": SID, "beta": SID})
+        self.assertEqual(self.run_hook(), "unread notice is not working: two lanes have this session's id")
 
     def test_the_oldest_is_the_smallest_time_not_the_first_line(self):
         self.inbox("alpha", [5, 45, 20], mark=4)
@@ -81,7 +94,6 @@ class NoticeTests(NoticeCase):
         self.inbox("alpha", [-30], mark=4)
         self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 0 min: run read.sh alpha")
         (self.root / ".agents/bus/inbox-alpha.md").write_text("2026-99-99T00:00:00+02:00 | from x | t\n")
-        self.assertIsNone(self.run_hook())  # the mark (4) is past its end
         (self.root / ".agents/bus/mark-alpha.txt").write_text("0")
         self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 0 min: run read.sh alpha")
 
@@ -173,7 +185,7 @@ class SafetyTests(NoticeCase):
 
     def test_odd_files_say_so_and_a_missing_inbox_is_silent(self):
         self.inbox("alpha", [61])
-        for mark in ("many", "-4", ""):
+        for mark in ("many", "-4", "", "1_0", "1.0"):
             (self.root / ".agents/bus/mark-alpha.txt").write_text(mark)
             self.broken("the read mark is not a number", mark)
         (self.root / ".agents/bus/mark-alpha.txt").unlink()
@@ -181,7 +193,7 @@ class SafetyTests(NoticeCase):
             self.lanes(lanes)
             self.broken("the lanes file is not valid", lanes)
         (self.root / ".agents/lanes.json").unlink()
-        self.broken("the lanes file is not valid")
+        self.silent("no lanes file: a worktree that holds only the committed file")
         self.lanes({"alpha": SID})
         (self.root / ".agents/bus/inbox-alpha.md").unlink()
         self.silent("no inbox yet")
@@ -196,7 +208,7 @@ class SafetyTests(NoticeCase):
         (self.root / ".agents/bus/mark-alpha.txt").write_text("4990")
         self.assertEqual(self.run_hook(), "bus: 10 unread, oldest 0 min: run read.sh alpha")
         with open(path, "ab") as handle:
-            handle.truncate(40_000_000)
+            handle.truncate(17_000_000)
         self.broken("the inbox is too large")
 
     def test_the_work_itself_takes_under_50_ms_of_cpu(self):
@@ -213,6 +225,12 @@ class SafetyTests(NoticeCase):
             best = min(best, time.process_time() - start)
         self.assertEqual(text, "bus: 100 unread, oldest 0 min: run read.sh alpha")
         self.assertLess(best, 0.05)
+        path.write_text("x\n" * 4_000_000)
+        (self.root / ".agents/bus/mark-alpha.txt").write_text("0")
+        start = time.process_time()
+        with self.assertRaises(unread_notice.Quiet):
+            unread_notice.notice({"session_id": SID, "cwd": str(self.root)}, {"CLAUDE_PROJECT_DIR": str(self.root)})
+        self.assertLess(time.process_time() - start, 1.0)  # 4 million lines: one scan, no list of them
 
 
 if __name__ == "__main__":
