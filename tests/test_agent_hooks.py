@@ -35,8 +35,8 @@ def git(cwd, *args):
 class StepsTest(unittest.TestCase):
     def test_steps_come_from_the_plugin_hook_file_in_order(self):
         self.assertEqual([step["script"] for step in STEPS["SessionStart"]],
-                         ["session_core.py", "../skills/lessons-learned/scripts/lessons.py", "guard.py"])
-        self.assertEqual(STEPS["SessionStart"][1]["args"], ["active", "--hook"])
+                         ["session_core.py", "session_lines.py", "../skills/lessons-learned/scripts/lessons.py", "guard.py"])
+        self.assertEqual(STEPS["SessionStart"][2]["args"], ["active", "--hook"])
         self.assertEqual(STEPS["Stop"], [{"script": "guard.py", "args": ["stop"], "timeout": 15}])
 
     def test_every_step_script_exists_in_the_repository(self):
@@ -73,7 +73,7 @@ class ConfigShapeTest(unittest.TestCase):
 
     def test_codex_uses_the_claude_shape_with_seconds(self):
         self.assertEqual(config("codex"), {"hooks": {
-            "SessionStart": [{"hooks": [{"type": "command", "command": self.command("codex", "SessionStart"), "timeout": 30}]}],
+            "SessionStart": [{"hooks": [{"type": "command", "command": self.command("codex", "SessionStart"), "timeout": 40}]}],
             "Stop": [{"hooks": [{"type": "command", "command": self.command("codex", "Stop"), "timeout": 15}]}]}})
 
     def test_gemini_names_the_after_agent_event_and_counts_milliseconds(self):
@@ -84,7 +84,7 @@ class ConfigShapeTest(unittest.TestCase):
 
     def test_cursor_is_versioned_and_flat(self):
         self.assertEqual(config("cursor"), {"version": 1, "hooks": {
-            "sessionStart": [{"command": self.command("cursor", "SessionStart"), "timeout": 30}],
+            "sessionStart": [{"command": self.command("cursor", "SessionStart"), "timeout": 40}],
             "stop": [{"command": self.command("cursor", "Stop"), "timeout": 15}]}})
 
     def test_copilot_has_a_command_per_shell(self):
@@ -97,7 +97,7 @@ class ConfigShapeTest(unittest.TestCase):
 
     def test_antigravity_groups_the_events_under_one_hook_name(self):
         self.assertEqual(config("antigravity"), {"senior-developer-arsenal": {
-            "SessionStart": [{"type": "command", "command": self.command("antigravity", "SessionStart"), "timeout": 30}],
+            "SessionStart": [{"type": "command", "command": self.command("antigravity", "SessionStart"), "timeout": 40}],
             "Stop": [{"type": "command", "command": self.command("antigravity", "Stop"), "timeout": 15}]}})
 
     def test_every_generated_handler_is_recognised_as_an_arsenal_handler(self):
@@ -125,7 +125,7 @@ class ManifestTest(unittest.TestCase):
                 skills = {os.path.dirname(row[5]) for row in mine if row[2] == "dir"}
                 self.assertEqual(skills, {os.path.dirname(directory) + "/skills"}, (target, scope))
                 installed = {row[5] for row in mine if row[2] == "file"}
-                for name in ("agent_hook.py", "steps.json", "VERSION", "session_core.py", "core.md", "guard.py",
+                for name in ("agent_hook.py", "steps.json", "VERSION", "session_core.py", "session_lines.py", "core.md", "guard.py",
                              "guard_destructive.py", "guard_limits.py", "guard_lessons.py"):
                     self.assertIn(f"{directory}/{name}", installed, (target, scope))
                 self.assertEqual(hooks[0][4], f"dist/hooks/{target}.json")

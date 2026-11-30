@@ -4,7 +4,7 @@
     "sessionStart": [
       {
         "command": "python3 \"{{ARSENAL_HOOKS}}/agent_hook.py\" cursor SessionStart || python \"{{ARSENAL_HOOKS}}/agent_hook.py\" cursor SessionStart",
-        "timeout": 30
+        "timeout": 40
       }
     ],
     "stop": [

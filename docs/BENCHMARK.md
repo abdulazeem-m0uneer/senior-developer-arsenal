@@ -11,6 +11,7 @@ What the arsenal adds to the context of every Claude Code session before any wor
 | Skill listing (61 names and descriptions) (.agents/skills/*/SKILL.md frontmatter) | 9,427 | 2,357 |
 | Subagent listing (18 names and descriptions) (.agents/subagents/subagent-definitions.json) | 3,569 | 892 |
 | SessionStart hook: `session_core.py` (hooks/hooks.json, run in an empty project) | 997 | 249 |
+| SessionStart hook: `session_lines.py` (hooks/hooks.json, run in an empty project) | 0 | 0 |
 | SessionStart hook: `lessons.py active --hook` (hooks/hooks.json, run in an empty project) | 414 | 104 |
 | SessionStart hook: `snapshot.py show` (hooks/hooks.json, run in an empty project) | 0 | 0 |
 | SessionStart hook: `guard.py baseline` (hooks/hooks.json, run in an empty project) | 0 | 0 |
@@ -41,7 +42,7 @@ Not part of the totals above. Sizes in characters.
 | Content | Files | Min | Median | Max | Total | Total tokens (est.) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | SKILL.md (one per skill, loaded when the skill is invoked) | 61 | 2,527 | 6,102 | 20,909 | 374,469 | 93,617 |
-| Skill reference files (a skill reads the one it needs) | 134 | 719 | 4,815 | 69,268 | 703,210 | 175,802 |
+| Skill reference files (a skill reads the one it needs) | 134 | 719 | 4,815 | 71,423 | 705,365 | 176,341 |
 | Subagent prompts (loaded in the subagent's own context) | 18 | 919 | 1,748 | 3,937 | 32,878 | 8,220 |
 | Path-scoped rules (loaded when a matching file is read) | 8 | 2,727 | 3,464 | 7,749 | 31,639 | 7,910 |
 

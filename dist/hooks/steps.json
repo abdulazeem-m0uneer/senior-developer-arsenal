@@ -6,6 +6,11 @@
       "timeout": 10
     },
     {
+      "script": "session_lines.py",
+      "args": [],
+      "timeout": 10
+    },
+    {
       "script": "../skills/lessons-learned/scripts/lessons.py",
       "args": [
         "active",
