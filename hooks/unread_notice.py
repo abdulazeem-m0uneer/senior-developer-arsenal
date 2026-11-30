@@ -7,6 +7,7 @@ folder upward). It is data, never code, and every path in it stays inside the pr
    "inbox": ".agents/bus/inbox-{lane}.md",        # message lines start with an ISO time ("2026-11-30T05:00:00+02:00 | ...")
    "mark": ".agents/bus/mark-{lane}.txt",         # the number of the file's lines already read; missing = 0
    "names": {"lead": "commander"},                # optional: a lane that reads an inbox of another name
+   "skip": ["lead"],                              # optional: lanes that read their inbox another way
    "label": "bus", "read": "read.sh {lane}"}      # the words of the line: "bus: 3 unread, oldest 90 min: run read.sh alpha"
 Text of the file and of the lanes cannot add a line or markup: label, read and lane names are short plain words. Message
 texts are never printed. Switches: ARSENAL_UNREAD=off, ARSENAL_GUARD=off, ARSENAL_PROFILE=minimal (unless ARSENAL_UNREAD is
@@ -30,7 +31,7 @@ STAMP = re.compile(rb"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:
 MESSAGE = re.compile(rb"\d{4}-")
 
 
-KEYS = {"lanes", "inbox", "mark", "names", "label", "read"}
+KEYS = {"lanes", "inbox", "mark", "names", "skip", "label", "read"}
 BAD_FILE = ".agents/unread-notice.json is not valid"
 BAD_LANES = "the lanes file is not valid"
 BAD_PATH = "a path leaves the project or is not a plain file"
@@ -81,11 +82,12 @@ def load(root, relative, problem):
 
 
 def read_config(root):
-    config = {"label": "inbox", "read": "read.sh {lane}", "names": {}, **load(root, str(CONFIG), BAD_FILE)}
+    config = {"label": "inbox", "read": "read.sh {lane}", "names": {}, "skip": [], **load(root, str(CONFIG), BAD_FILE)}
     names = config["names"]
-    if not (set(config) == KEYS and all(isinstance(config[key], str) and config[key] for key in KEYS - {"names"})
+    if not (set(config) == KEYS and all(isinstance(config[key], str) and config[key] for key in KEYS - {"names", "skip"})
             and all(WORDS.fullmatch(config[key].replace("{lane}", "lane")) for key in ("label", "read"))
-            and isinstance(names, dict) and all(isinstance(name, str) and LANE.fullmatch(name) for name in names.values())):
+            and isinstance(names, dict) and all(isinstance(name, str) and LANE.fullmatch(name) for name in names.values())
+            and isinstance(config["skip"], list)):
         raise Broken(BAD_FILE)
     return config
 
@@ -108,7 +110,7 @@ def notice(payload, env):
     config = read_config(root)
     lanes = load(root, config["lanes"], BAD_LANES)
     lane = next((name for name, owner in lanes.items() if owner == session), None)
-    if lane is None:
+    if lane is None or lane in config["skip"]:
         raise Quiet
     lane = config["names"].get(lane, lane)
     if not LANE.fullmatch(lane):

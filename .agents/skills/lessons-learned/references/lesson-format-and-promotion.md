@@ -270,7 +270,7 @@ The plugin's `UserPromptSubmit` hook `hooks/unread_notice.py` prints one line wh
  "names": {"lead": "commander"}, "label": "bus", "read": "read.sh {lane}"}
 ```
 
-`lanes` maps a lane to its session id; `mark` holds how many lines of the inbox are read; only lines that start with an ISO time count, and their text is never printed. The file is data: its paths stay inside the project and its words are short and plain. It speaks on a prompt only: an idle session hears nothing until its next one. `ARSENAL_UNREAD=off` turns it off.
+`lanes` maps a lane to its session id; `names` (optional) is for a lane that reads an inbox of another name, `skip` (optional) lists lanes that read theirs another way; `mark` holds how many lines of the inbox are read; only lines that start with an ISO time count, and their text is never printed. The file is data: its paths stay inside the project and its words are short and plain. It speaks on a prompt only: an idle session hears nothing until its next one. `ARSENAL_UNREAD=off` turns it off.
 
 ---
 
