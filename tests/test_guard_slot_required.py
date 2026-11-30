@@ -145,7 +145,14 @@ cap-run 3G -- vitest run a.test.ts -- b.test.ts
 cap-run 3G -- vitest run $FILE
 cap-run 3G -- vitest run a.test.ts.bak
 cap-run 3G -- vitest run a.test
-cap-run 3G -- vitest run a.test.ts --coverage""".split("\n")
+cap-run 3G -- vitest run a.test.ts --coverage
+cap-run 3G -- vitest run a.test.ts -t=foo
+cap-run 3G -- vitest run $DIR/a.test.ts
+out="$(vitest run 2>&1)"
+x="a $(pnpm test) b"
+echo "$(echo "$(vitest run)")"
+echo "$(grep -oE 'a[^"]+' f)"; vitest run
+tsx node_modules/vitest/vitest.mjs run""".split("\n")
 
 PASSES = r"""echo "vitest run"
 echo vitest run
@@ -187,6 +194,14 @@ turbo build
 turbo prune web
 turbo --version
 turbo run build -- test
+turbo prune test
+V=$(readlink -f x)/vitest.mjs; ls $V
+cd /x/.pnpm; V=$(ls -d vitest@5*)/node_modules/vitest; ls $V/dist
+echo "ftpp $(grep -oE 'status:[^"]+' f | head -1)"; ps -eo args | awk '$0 ~ /vitest|tsc/'
+echo "$(echo vitest)" "$(date)"
+node -p tools/e2e/run.mjs
+pnpm exec vitest list
+bun run build
 vitest list
 vitest --help
 vitest -h
@@ -281,6 +296,9 @@ PLACES_REFUSED = [
     ("pnpm --dir=/work/project/a test", "/home/u", ENTRY),
     ("pnpm --prefix /work/project test", "/home/u", ENTRY),
     ("vitest run --root /work/project", "/home/u", ENTRY),
+    ("vitest run -r /work/project", "/home/u", ENTRY),
+    ("cd /tmp/$X && vitest run", "/work/project", ENTRY),
+    ("cd ~/x && vitest run", "/work/project", ENTRY),
     ("vitest run --root=/work/project/a", "/home/u", ENTRY),
     ("node /work/project/tools/e2e/run.mjs", "/home/u", ENTRY),
     ("cd /work/project; pnpm test", "/home/u", ENTRY),
@@ -463,7 +481,9 @@ class SlotRequiredTests(unittest.TestCase):
                              "cap-run -- " * 700 + "vitest run", "nice " * 1600 + "vitest run",
                              "bash -c \"bash -c 'bash -c \\\"bash -c vitest\\\"'\"" * 150,
                              "".join(f"cd /srv/a{n};" for n in range(380)) + "vitest run;" * 300,
-                             "".join(f"cd a{n};" for n in range(500)) + "vitest run;" * 300]}
+                             "".join(f"cd a{n};" for n in range(500)) + "vitest run;" * 300,
+                             'echo "' + "$(" * 4000, 'echo "' + "$(echo " * 1000 + "vitest run", 'echo "$(' * 1000 + "vitest run",
+                             'echo "$(echo "$(echo "$(echo "$(echo "$(vitest run)")")")")" ' * 70]}
         worst = 0.0
         for command in calls["hostile"]:
             self.assertLessEqual(len(command), 8192)
@@ -485,8 +505,17 @@ class SlotRequiredTests(unittest.TestCase):
         self.assertIsNone(guard_slot_required.problem("vitest run", {"wrappers": "x", "env": 5}, CWD))
         self.assertIsNone(self.judge(""))
 
+    def test_a_wrapper_that_is_also_a_known_program_still_wraps_and_a_script_named_run_is_not_the_run_word(self):
+        self.registry(dict(ENTRY, wrappers=["bun", "tsx"], scripts=["run", "test"]))
+        for command in ("bun test", "tsx tools/e2e/run.mjs", "bun x vitest run"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.judge(command))
+        self.assertIsNone(self.judge("turbo run build"))
+        self.assertIsNotNone(self.judge("turbo run test"))
+
     def test_the_hook_without_a_working_directory_still_judges_the_command(self):
         import guard_slot_required
+        self.assertIsNotNone(guard_slot_required.problem("node tools/e2e/run.mjs", {k: v for k, v in ENTRY.items() if k != "paths"}, None))
         self.assertIsNotNone(guard_slot_required.problem("vitest run", {k: v for k, v in ENTRY.items() if k != "paths"}, None))
 
 

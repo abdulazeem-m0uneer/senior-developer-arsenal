@@ -114,6 +114,7 @@ antigravity	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.gemini/conf
 antigravity	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.gemini/config/arsenal-hooks/guard_reasoning_request.py	-
 antigravity	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.gemini/config/arsenal-hooks/guard_replace_dollar.py	-
 antigravity	global	file	guard_scope.py	hooks/guard_scope.py	.gemini/config/arsenal-hooks/guard_scope.py	-
+antigravity	global	file	guard_slot_required.py	hooks/guard_slot_required.py	.gemini/config/arsenal-hooks/guard_slot_required.py	-
 antigravity	global	file	guard_syntax.py	hooks/guard_syntax.py	.gemini/config/arsenal-hooks/guard_syntax.py	-
 antigravity	global	file	guard_timer.py	hooks/guard_timer.py	.gemini/config/arsenal-hooks/guard_timer.py	-
 antigravity	global	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.gemini/config/arsenal-hooks/guard_tool_result_read.py	-
@@ -249,6 +250,7 @@ antigravity	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/ars
 antigravity	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 antigravity	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 antigravity	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+antigravity	project	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 antigravity	project	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 antigravity	project	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 antigravity	project	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -368,6 +370,7 @@ gemini	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-h
 gemini	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 gemini	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 gemini	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+gemini	global	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 gemini	global	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 gemini	global	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 gemini	global	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -489,6 +492,7 @@ gemini	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-
 gemini	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 gemini	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 gemini	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+gemini	project	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 gemini	project	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 gemini	project	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 gemini	project	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -656,6 +660,7 @@ codex	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-ho
 codex	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 codex	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 codex	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+codex	global	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 codex	global	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 codex	global	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 codex	global	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -789,6 +794,7 @@ codex	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-h
 codex	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 codex	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 codex	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+codex	project	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 codex	project	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 codex	project	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 codex	project	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -1098,6 +1104,7 @@ cursor	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-h
 cursor	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 cursor	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 cursor	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+cursor	global	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 cursor	global	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 cursor	global	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 cursor	global	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -1231,6 +1238,7 @@ cursor	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-
 cursor	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 cursor	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 cursor	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+cursor	project	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 cursor	project	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 cursor	project	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 cursor	project	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -1490,6 +1498,7 @@ copilot	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-
 copilot	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 copilot	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 copilot	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+copilot	global	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 copilot	global	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 copilot	global	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 copilot	global	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
@@ -1623,6 +1632,7 @@ copilot	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal
 copilot	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 copilot	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 copilot	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
+copilot	project	file	guard_slot_required.py	hooks/guard_slot_required.py	.agents/arsenal-hooks/guard_slot_required.py	-
 copilot	project	file	guard_syntax.py	hooks/guard_syntax.py	.agents/arsenal-hooks/guard_syntax.py	-
 copilot	project	file	guard_timer.py	hooks/guard_timer.py	.agents/arsenal-hooks/guard_timer.py	-
 copilot	project	file	guard_tool_result_read.py	hooks/guard_tool_result_read.py	.agents/arsenal-hooks/guard_tool_result_read.py	-
