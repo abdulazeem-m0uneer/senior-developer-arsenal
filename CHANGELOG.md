@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Added
 
 - `slot-required` rule (`hooks/guard_slot_required.py`, opt-in): refuses a Bash command that starts a test or end-to-end run (vitest, jest, `playwright test`, turbo, a package script or a runner script named in the entry) outside a machine-wide slot wrapper. It passes behind the wrapper, with an `env` variable set in the hook's environment, for exactly one test file behind a `cap` program, in a `scratch` folder, or outside `paths`. Never fires without `wrappers` (#87).
+- `read-spin` rule (`hooks/guard_read_spin.py`, opt-in): refuses a Bash command that waits with `read -t N` on `/dev/zero`, `/dev/full`, `/dev/null`, `/dev/random` or `/dev/urandom`. The first two burn a core until the timeout; the others return at once, so the loop around them spins. `read -t 0`, `-u N`, a file, a FIFO and quoted text pass (#87).
 
 ## [1.44.3] - 2026-12-05
 

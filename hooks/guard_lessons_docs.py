@@ -176,6 +176,11 @@ RULES = r"""Built-in rules:
                      "wrappers". Passes behind a wrapper (all that it runs), with an "env" variable set in the hook's own
                      environment, as exactly one test file behind a "cap" program, in a "scratch" folder, or outside
                      "paths". Only the program of a simple command is judged. See guard_slot_required.py.
+  read-spin          off until a registry entry names it (give it "min_version": "1.45.0"). Bash: the read builtin with a
+                     timeout (-t) whose standard input is /dev/zero, /dev/full, /dev/null, /dev/random or /dev/urandom:
+                     it burns a core until the timeout, or returns at once and the loop spins. -t 0, -u N, files, FIFOs
+                     and quoted text pass. Not covered: a redirection before the word read, on `done` or by exec, script
+                     files and here-documents. See guard_read_spin.py.
   durable-path       off until a registry entry names it (give it "min_version": "1.33.5"). Bash: work scheduled to run
                      later whose script is under /tmp/ or in a scratchpad (a path with /scratchpad/, or a glob of the
                      entry's "scratch" list): systemd-run with --on-calendar, --on-active, --on-boot, --on-startup,
@@ -263,6 +268,6 @@ to 40 characters; oom-first and commit-then-push read the session state file onc
 `systemd-analyze calendar` (2 s at most) only for a Write, Edit or MultiEdit of a .timer file holding OnCalendar=
 values, and reads the edited unit file (256 KB at most) only for an edit of a .timer or .service file; live-script
 reads /proc (at most 2000 of this user's pids, 50 ms) for a Write, Edit or MultiEdit of an existing file;
-dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail, desktop-kill, slot-required, tool-result-read and reasoning-request are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
+dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail, desktop-kill, slot-required, read-spin, tool-result-read and reasoning-request are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
 unit, crontab or at file for an Edit, 256 KB at most).
 """

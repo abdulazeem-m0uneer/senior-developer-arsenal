@@ -58,6 +58,11 @@ read -rp 'go? ' a </dev/zero
 read -p -t </dev/null
 read -t 5 < <(cmd </dev/zero)
 read -t 5 3</dev/zero
+read -t 5 -u 3 </dev/zero
+read -t 5 <(cat </dev/zero)
+read -p -t 5 </dev/zero
+read -t 5 </dev/zero <&3
+read x -t 5 </dev/zero
 head -c 100 </dev/zero
 dd if=/dev/zero of=x bs=1M count=1
 timeout 5 cat </dev/zero
@@ -122,6 +127,9 @@ class ReadSpinTests(unittest.TestCase):
 
     def test_the_entry_is_usable(self):
         self.assertEqual([p for p in guard_lessons.registry_problems(str(self.dir / "project")) if "read-spin" in p], [])
+
+    def test_a_long_here_document_before_the_wait_is_dropped_first(self):
+        self.assertIsNotNone(self.judge("cat > f <<'EOF'\n" + "x" * 9000 + "\nEOF\nread -t 5 </dev/zero"))
 
     def test_a_line_without_read_or_a_device_is_not_parsed(self):
         def parsed(text):
