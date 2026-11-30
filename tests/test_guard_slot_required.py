@@ -513,6 +513,11 @@ class SlotRequiredTests(unittest.TestCase):
         self.assertIsNone(self.judge("turbo run build"))
         self.assertIsNotNone(self.judge("turbo run test"))
 
+    def test_a_substitution_in_double_quotes_is_read_after_an_escaped_quote_and_to_a_depth_limit(self):
+        self.assertIsNotNone(self.judge('echo "a\\"$(vitest run)"'))
+        self.assertIsNotNone(self.judge('echo "$(echo "$(echo "$(echo "$(vitest run)")")")"'))
+        self.assertIsNone(self.judge('echo "$(echo "$(echo "$(echo "$(echo "$(vitest run)")")")")"'))
+
     def test_the_hook_without_a_working_directory_still_judges_the_command(self):
         import guard_slot_required
         self.assertIsNotNone(guard_slot_required.problem("node tools/e2e/run.mjs", {k: v for k, v in ENTRY.items() if k != "paths"}, None))
