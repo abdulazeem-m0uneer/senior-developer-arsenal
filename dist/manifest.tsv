@@ -121,6 +121,7 @@ antigravity	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.gemin
 antigravity	global	file	session_core.py	hooks/session_core.py	.gemini/config/arsenal-hooks/session_core.py	-
 antigravity	global	file	session_lines.py	hooks/session_lines.py	.gemini/config/arsenal-hooks/session_lines.py	-
 antigravity	global	file	skill_router.py	hooks/skill_router.py	.gemini/config/arsenal-hooks/skill_router.py	-
+antigravity	global	file	unread_notice.py	hooks/unread_notice.py	.gemini/config/arsenal-hooks/unread_notice.py	-
 antigravity	global	file	core.md	hooks/core.md	.gemini/config/arsenal-hooks/core.md	-
 antigravity	global	file	steps.json	dist/hooks/steps.json	.gemini/config/arsenal-hooks/steps.json	-
 antigravity	global	file	VERSION	dist/hooks/VERSION	.gemini/config/arsenal-hooks/VERSION	-
@@ -252,6 +253,7 @@ antigravity	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agen
 antigravity	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 antigravity	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 antigravity	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+antigravity	project	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 antigravity	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 antigravity	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 antigravity	project	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -367,6 +369,7 @@ gemini	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ars
 gemini	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 gemini	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 gemini	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+gemini	global	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 gemini	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 gemini	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 gemini	global	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -484,6 +487,7 @@ gemini	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ar
 gemini	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 gemini	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 gemini	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+gemini	project	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 gemini	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 gemini	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 gemini	project	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -647,6 +651,7 @@ codex	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/arse
 codex	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 codex	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 codex	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+codex	global	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 codex	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 codex	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 codex	global	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -776,6 +781,7 @@ codex	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ars
 codex	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 codex	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 codex	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+codex	project	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 codex	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 codex	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 codex	project	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -1081,6 +1087,7 @@ cursor	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ars
 cursor	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 cursor	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 cursor	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+cursor	global	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 cursor	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 cursor	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 cursor	global	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -1210,6 +1217,7 @@ cursor	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ar
 cursor	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 cursor	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 cursor	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+cursor	project	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 cursor	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 cursor	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 cursor	project	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -1465,6 +1473,7 @@ copilot	global	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/ar
 copilot	global	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 copilot	global	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 copilot	global	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+copilot	global	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 copilot	global	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 copilot	global	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 copilot	global	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
@@ -1594,6 +1603,7 @@ copilot	project	file	guard_wait_on_text.py	hooks/guard_wait_on_text.py	.agents/a
 copilot	project	file	session_core.py	hooks/session_core.py	.agents/arsenal-hooks/session_core.py	-
 copilot	project	file	session_lines.py	hooks/session_lines.py	.agents/arsenal-hooks/session_lines.py	-
 copilot	project	file	skill_router.py	hooks/skill_router.py	.agents/arsenal-hooks/skill_router.py	-
+copilot	project	file	unread_notice.py	hooks/unread_notice.py	.agents/arsenal-hooks/unread_notice.py	-
 copilot	project	file	core.md	hooks/core.md	.agents/arsenal-hooks/core.md	-
 copilot	project	file	steps.json	dist/hooks/steps.json	.agents/arsenal-hooks/steps.json	-
 copilot	project	file	VERSION	dist/hooks/VERSION	.agents/arsenal-hooks/VERSION	-
