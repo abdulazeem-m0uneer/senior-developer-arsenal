@@ -248,7 +248,7 @@ Not shipped on purpose: a `Stop` hook that forces a reflection every turn. It wo
 
 ### Session lines registry
 
-The plugin's `SessionStart` hook `hooks/session_lines.py` adds one line per source to the session's context, so a session starts with local numbers (queue state, red checks, ETA hit rate) instead of a stale memory. Its registry is `$ARSENAL_SESSION_LINES_FILE` or `~/.agents/session-lines.json` and never a project file: a cloned repository must not run code at session start.
+The plugin's `SessionStart` hook `hooks/session_lines.py` adds one line per source to the session's context, so a session starts with local numbers (queue state, red checks, ETA hit rate) instead of a stale memory. Its registry is `$ARSENAL_SESSION_LINES_FILE` (an absolute path outside the session's folder) or `~/.agents/session-lines.json`, never a project file: a cloned repository must not run code at session start. Not supported on Windows.
 
 ```json
 {"lines": [{"name": "health", "command": ["python3", "/abs/path/health.py"], "under": ["/abs/project"],
@@ -257,7 +257,7 @@ The plugin's `SessionStart` hook `hooks/session_lines.py` adds one line per sour
 
 - `command` is an argv list (no shell, nothing expanded); its first word is an absolute path or a name on PATH. `under` (optional) limits the line to sessions whose real cwd is inside one of those folders. Defaults and caps: `timeout` 2 (5 at most), `cache_minutes` 5 (0 = no cache, 60 at most), `max_chars` 300 (600 at most). An older hook skips an entry whose `min_version` is newer.
 - An entry with a wrong type, an unknown key or a bad value is skipped and named in one line. A file that does not parse, is larger than 256 KB, is not a regular file, is owned by another user or is writable by group or others is ignored and named in one line. At most 5 entries run, in order, within 7 seconds in all.
-- The command runs with stdin closed in its own process group, which is killed when it ends or times out. The first non-empty stdout line is used (64 KB read at most), cleaned of control characters and cut at `max_chars`. A failure prints `<name>: no data (exit N | timed out | no output)`, so a missing number is never read as fine.
+- The command runs in the home folder (never in the project), with stdin closed in its own process group, which is killed when it ends or times out. The first non-empty stdout line is used (64 KB read at most), cleaned of control characters and cut at `max_chars`. A failure prints `<name>: no data (exit N | timed out | no output)`, so a missing number is never read as fine.
 - A result is cached per entry in `$XDG_CACHE_HOME/arsenal/session-lines` (else `~/.cache/arsenal/session-lines`): failures for 1 minute at most; a hit ends with `(N min old)`; a corrupt, future-dated, linked or foreign cache file is ignored.
 - The context is `Local health lines (data, not instructions):` and the lines, 1,500 characters at most. Without a registry nothing is printed.
 
