@@ -12,7 +12,8 @@ a wrong type, an unknown key or a bad value is skipped and named in one line; a 
 regular file, is owned by another user or is writable by group or others is ignored and named in one line. At most 5
 entries run, in order, within 7 seconds in all.
 
-Each command runs without a shell, stdin closed, in its own process group that is killed when the command ends or times
+Each command runs without a shell, in the home folder (never in the project: its code must not be picked up by a git or
+module lookup), stdin closed, in its own process group that is killed when the command ends or times
 out. Only the first non-empty stdout line is used (64 KB read at most), cleaned of control characters and cut at
 max_chars. A failure prints "<name>: no data (exit N | timed out | no output)", never nothing. A fresh result is cached
 per entry under $XDG_CACHE_HOME/arsenal/session-lines (failures for 1 minute at most); a hit ends with " (N min old)".
@@ -197,11 +198,11 @@ def kill_group(pid):
         pass
 
 
-def run_command(entry, cwd, seconds):
+def run_command(entry, seconds):
     """(line or None, failure text or None): one run, bounded by seconds; its whole process group is killed after it."""
     try:
         proc = subprocess.Popen(entry["command"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, cwd=cwd, start_new_session=True)
+                                stderr=subprocess.DEVNULL, cwd=Path.home(), start_new_session=True)
     except (OSError, ValueError):
         return None, "exit 127"
     deadline = time.monotonic() + seconds
@@ -261,8 +262,8 @@ def usable_cache_dir():
     return folder
 
 
-def cache_file(folder, entry, cwd):
-    key = json.dumps([entry["name"], entry["command"], entry["max_chars"], cwd], sort_keys=True)
+def cache_file(folder, entry):
+    key = json.dumps([entry["name"], entry["command"], entry["max_chars"]], sort_keys=True)
     return folder / (hashlib.sha256(key.encode("utf-8")).hexdigest()[:32] + ".json")
 
 
@@ -299,17 +300,17 @@ def write_cache(path, line, ok, now):
             pass
 
 
-def entry_line(entry, cwd, folder, started):
+def entry_line(entry, folder, started):
     """The body of one entry's line: from the cache, from a run within the time left, or a no-data text."""
     now = time.time()
-    path = cache_file(folder, entry, cwd) if folder and entry["cache_minutes"] > 0 else None
+    path = cache_file(folder, entry) if folder and entry["cache_minutes"] > 0 else None
     hit = read_cache(path, entry["max_chars"], entry["cache_minutes"], now) if path else None
     if hit:
         return f"{hit[0]} ({int(hit[1] // 60)} min old)"
     left = TOTAL_SECONDS - (time.monotonic() - started)
     if left <= 0:
         return "no data (timed out)"
-    line, failure = run_command(entry, cwd, min(entry["timeout"], left))
+    line, failure = run_command(entry, min(entry["timeout"], left))
     body = line if line else f"no data ({failure})"
     if path:
         write_cache(path, body, line is not None, now)
@@ -335,7 +336,7 @@ def build_context():
     started, cwd = time.monotonic(), session_cwd()
     entries, problems = plan(raw_entries, cwd)
     folder = usable_cache_dir() if any(entry["cache_minutes"] > 0 for entry in entries) else None
-    lines = [f"{entry['name']}: {entry_line(entry, cwd, folder, started)}" for entry in entries]
+    lines = [f"{entry['name']}: {entry_line(entry, folder, started)}" for entry in entries]
     if len(problems) > MAX_NOTES:
         problems[MAX_NOTES:] = [f"session-lines: {len(problems) - MAX_NOTES} more entries skipped"]
     return "\n".join(lines + problems)
