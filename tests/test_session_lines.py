@@ -25,7 +25,7 @@ SCRIPTS = {
     "fail": "print('half'); raise SystemExit(3)",
     "empty": "pass",
     "blank": "print('\\n\\n   \\n\\x1b[0m\\nsecond line\\nthird')",
-    "ansi": "import sys; sys.stdout.write('\\x1b[31mred\\x1b[0m\\x07 bell\\x00nul \\x1b]0;title\\x07tail\\n')",
+    "ansi": "import sys; sys.stdout.write('\\x1b[31mred\\x1b[0m\\x07 bell\\u202e\\u2028\\x00nul \\x1b]0;title\\x07tail\\n')",
     "binary": "import sys; sys.stdout.buffer.write(b'\\xff\\xfe ok \\x00\\x01 end\\n')",
     "long": "print('x' * 2000)",
     "argv": "import sys; print(sys.argv[1])",
@@ -60,6 +60,7 @@ SCRIPTS = {
         "if os.fork() == 0:\n"
         "    open(sys.argv[1], 'w').write(str(os.getpid()))\n"
         "time.sleep(60)\n"),
+    "late": "import sys; sys.stdout.write('\\n' * 65536 + 'late line\\n')",
     "sleeper": "import time; time.sleep(60)",
     "marker": "import sys; open(sys.argv[1], 'w').write('ran'); print('marker ran')",
 }
@@ -349,6 +350,7 @@ class UnderTest(HookCase):
         project.mkdir()
         self.write_registry([self.line("where", "cwd")])
         self.assertEqual(self.lines(cwd=project), [f"where: {project}"])
+        self.assertEqual(self.lines(stdin=json.dumps({"cwd": str(project)})), [f"where: {project}"])  # not the hook's own
 
     def test_without_a_payload_the_process_directory_is_used(self):
         self.write_registry([self.line("only", under=[str(self.work)])])
@@ -365,6 +367,10 @@ class RunningTest(HookCase):
         self.assertEqual(lines[0], f"a: $HOME; touch {marker} `id` $(id)")
         self.assertEqual(lines[1], "b: stdin=''")
         self.assertFalse(marker.exists())
+
+    def test_the_command_does_not_inherit_the_hooks_stdin(self):
+        self.write_registry([self.line("b", "stdin")])
+        self.assertEqual(self.lines(stdin="x" * 100000), ["b: stdin=''"])
 
     def test_first_non_empty_line_only_without_ansi(self):
         self.write_registry([self.line("b", "blank"), self.line("a", "ansi")])
@@ -420,6 +426,10 @@ class RunningTest(HookCase):
         self.assertEqual(self.lines(), ["e: line"])
         self.assertLess(self.elapsed, 8)
         self.wait_dead(pid_file)
+
+    def test_only_the_first_64_kb_are_read(self):
+        self.write_registry([self.line("late", "late")])
+        self.assertEqual(self.lines(), ["late: no data (no output)"])
 
     def test_total_time_is_bounded_by_seven_seconds(self):
         self.write_registry([self.line(f"s{i}", "sleeper", timeout=5) for i in range(5)])
@@ -552,6 +562,9 @@ class CacheTest(HookCase):
         self.cache_dir.chmod(0o777)
         self.assertEqual(self.lines(), ["c: n=3"])
         self.assertEqual(self.lines(), ["c: n=4"])
+        self.cache_dir.chmod(0o770)
+        self.assertEqual(self.lines(), ["c: n=5"])
+        self.assertEqual(self.lines(), ["c: n=6"])
 
     def test_cache_is_per_entry_and_per_folder(self):
         project = self.tmp / "proj"
