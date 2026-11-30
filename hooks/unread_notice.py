@@ -24,13 +24,11 @@ from pathlib import Path
 
 CONFIG = Path(".agents") / "unread-notice.json"
 SMALL = 64 * 1024
-INBOX_CAP = 32 * 1024 * 1024
+INBOX_CAP = 16 * 1024 * 1024
 LANE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
 WORDS = re.compile(r"[A-Za-z0-9.][A-Za-z0-9 ./_-]{0,79}")
-STAMP = re.compile(rb"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:?\d\d|Z)) ")
-MESSAGE = re.compile(rb"\d{4}-")
-
-
+MESSAGE = re.compile(rb"^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?)((?:[+-]\d\d:?\d\d|Z)?)", re.M)
+MARK = re.compile(rb"\s*(\d{1,9})\s*")
 KEYS = {"lanes", "inbox", "mark", "names", "skip", "label", "read"}
 BAD_FILE = ".agents/unread-notice.json is not valid"
 BAD_LANES = "the lanes file is not valid"
@@ -92,13 +90,21 @@ def read_config(root):
     return config
 
 
-def minutes_old(line, now):
-    match = STAMP.match(line)
+def minutes_old(match, now):
     try:
-        then = dt.datetime.fromisoformat(match.group(1).decode().replace("Z", "+00:00"))
+        then = dt.datetime.fromisoformat(b"".join(match.groups()).decode().replace("Z", "+00:00"))
         return max(int((now - then).total_seconds() // 60), 0)
-    except (AttributeError, ValueError, TypeError):
+    except (ValueError, TypeError):
         return 0
+
+
+def after_line(data, mark):
+    """The data after its first `mark` lines, without a list of all lines."""
+    if mark > data.count(b"\n"):
+        if mark == data.count(b"\n") + 1 and data and not data.endswith(b"\n"):
+            return b""
+        raise Broken("the read mark is past the end of the inbox")
+    return data.split(b"\n", mark)[-1]
 
 
 def notice(payload, env):
@@ -108,32 +114,36 @@ def notice(payload, env):
         raise Quiet
     root = project_root(payload, env)
     config = read_config(root)
-    lanes = load(root, config["lanes"], BAD_LANES)
-    lane = next((name for name, owner in lanes.items() if owner == session), None)
-    if lane is None or lane in config["skip"]:
+    if not os.path.lexists(root / config["lanes"]):  # a worktree that holds only the committed file
         raise Quiet
+    lanes = load(root, config["lanes"], BAD_LANES)
+    mine = [name for name, owner in lanes.items() if owner == session]
+    if len(mine) > 1:
+        raise Broken("two lanes have this session's id")
+    if not mine or mine[0] in config["skip"]:
+        raise Quiet
+    lane = mine[0]
     lane = config["names"].get(lane, lane)
     if not LANE.fullmatch(lane):
         raise Broken(BAD_LANES)
     try:
-        lines = read_bytes(root, config["inbox"].replace("{lane}", lane), INBOX_CAP, "the inbox is too large").split(b"\n")
+        inbox = read_bytes(root, config["inbox"].replace("{lane}", lane), INBOX_CAP, "the inbox is too large")
     except FileNotFoundError as error:
         raise Quiet from error
     try:
-        mark = int(read_bytes(root, config["mark"].replace("{lane}", lane), SMALL))
+        mark = MARK.fullmatch(read_bytes(root, config["mark"].replace("{lane}", lane), SMALL))
     except FileNotFoundError:
-        mark = 0
-    except ValueError:
-        mark = -1
-    if mark < 0:
+        mark = MARK.fullmatch(b"0")
+    if not mark:
         raise Broken("the read mark is not a number")
-    unread = [line for line in lines[mark:] if MESSAGE.match(line)]
-    if not unread:
+    unread = after_line(inbox.removeprefix(b"\xef\xbb\xbf"), int(mark.group(1)))
+    now, count, oldest = dt.datetime.now(dt.timezone.utc), 0, 0
+    for match in MESSAGE.finditer(unread):
+        count, oldest = count + 1, max(oldest, minutes_old(match, now))
+    if not count:
         raise Quiet
-    now = dt.datetime.now(dt.timezone.utc)
-    oldest = max(minutes_old(line, now) for line in unread)
     run = config["read"].replace("{lane}", lane)
-    return f"{config['label']}: {len(unread)} unread, oldest {oldest} min: run {run}"
+    return f"{config['label']}: {count} unread, oldest {oldest} min: run {run}"
 
 
 def switched_off(env):
