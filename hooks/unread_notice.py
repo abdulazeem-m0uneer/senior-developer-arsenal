@@ -101,8 +101,6 @@ def minutes_old(match, now):
 def after_line(data, mark):
     """The data after its first `mark` lines, without a list of all lines."""
     if mark > data.count(b"\n"):
-        if mark == data.count(b"\n") + 1 and data and not data.endswith(b"\n"):
-            return b""
         raise Broken("the read mark is past the end of the inbox")
     return data.split(b"\n", mark)[-1]
 
