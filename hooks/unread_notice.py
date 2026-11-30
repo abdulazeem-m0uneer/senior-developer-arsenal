@@ -10,7 +10,8 @@ folder upward). It is data, never code, and every path in it stays inside the pr
    "label": "bus", "read": "read.sh {lane}"}      # the words of the line: "bus: 3 unread, oldest 90 min: run read.sh alpha"
 Text of the file and of the lanes cannot add a line or markup: label, read and lane names are short plain words. Message
 texts are never printed. Switches: ARSENAL_UNREAD=off, ARSENAL_GUARD=off, ARSENAL_PROFILE=minimal (unless ARSENAL_UNREAD is
-set). Never blocks and never fails the session: any error prints nothing and exits 0. Standard library only.
+set). A setup that cannot work prints "unread notice is not working: <fixed text>". Never blocks and never fails the
+session: any other error prints nothing and it always exits 0. Standard library only.
 """
 import datetime as dt
 import json
@@ -24,27 +25,37 @@ CONFIG = Path(".agents") / "unread-notice.json"
 SMALL = 64 * 1024
 INBOX_CAP = 32 * 1024 * 1024
 LANE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
-WORDS = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ./_-]{0,79}")
+WORDS = re.compile(r"[A-Za-z0-9.][A-Za-z0-9 ./_-]{0,79}")
 STAMP = re.compile(rb"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:?\d\d|Z)) ")
 MESSAGE = re.compile(rb"\d{4}-")
+
+
+KEYS = {"lanes", "inbox", "mark", "names", "label", "read"}
+BAD_FILE = ".agents/unread-notice.json is not valid"
+BAD_LANES = "the lanes file is not valid"
+BAD_PATH = "a path leaves the project or is not a plain file"
 
 
 class Quiet(Exception):
     """Nothing to say."""
 
 
-def read_bytes(root, relative, cap):
-    """The bytes of a regular file inside root, at most cap, or Quiet."""
-    if not isinstance(relative, str) or not relative or os.path.isabs(relative):
-        raise Quiet
+class Broken(Exception):
+    """A setup that cannot work, as one fixed text: silence would read as "nothing unread"."""
+
+
+def read_bytes(root, relative, cap, too_large=BAD_PATH):
+    """The bytes of a regular file inside root, at most cap; FileNotFoundError when there is none."""
     path = os.path.realpath(root / relative)
-    if not path.startswith(os.path.realpath(root) + os.sep):
-        raise Quiet
+    if os.path.isabs(relative) or not path.startswith(os.path.realpath(root) + os.sep):
+        raise Broken(BAD_PATH)
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))  # never blocks on a fifo
     with os.fdopen(fd, "rb") as handle:
         info = os.fstat(handle.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_size > cap:
-            raise Quiet
+        if not stat.S_ISREG(info.st_mode):
+            raise Broken(BAD_PATH)
+        if info.st_size > cap:
+            raise Broken(too_large)
         return handle.read(cap)
 
 
@@ -58,12 +69,25 @@ def project_root(payload, env):
     raise Quiet
 
 
-def plain(config, key, default):
-    """A short plain word of the file with {lane} in it or not."""
-    value = config.get(key, default)
-    if not isinstance(value, str) or not WORDS.fullmatch(value.replace("{lane}", "lane")):
-        raise Quiet
-    return value
+def load(root, relative, problem):
+    """A JSON object of the project, or Broken(problem)."""
+    try:
+        data = json.loads(read_bytes(root, relative, SMALL))
+    except (OSError, ValueError, RecursionError) as error:
+        raise Broken(problem) from error
+    if not isinstance(data, dict):
+        raise Broken(problem)
+    return data
+
+
+def read_config(root):
+    config = {"label": "inbox", "read": "read.sh {lane}", "names": {}, **load(root, str(CONFIG), BAD_FILE)}
+    names = config["names"]
+    if not (set(config) == KEYS and all(isinstance(config[key], str) and config[key] for key in KEYS - {"names"})
+            and all(WORDS.fullmatch(config[key].replace("{lane}", "lane")) for key in ("label", "read"))
+            and isinstance(names, dict) and all(isinstance(name, str) and LANE.fullmatch(name) for name in names.values())):
+        raise Broken(BAD_FILE)
+    return config
 
 
 def minutes_old(line, now):
@@ -81,28 +105,33 @@ def notice(payload, env):
     if not isinstance(session, str) or not session:
         raise Quiet
     root = project_root(payload, env)
-    config = json.loads(read_bytes(root, str(CONFIG), SMALL))
-    label, read = plain(config, "label", "inbox"), plain(config, "read", "read.sh {lane}")
-    lanes = json.loads(read_bytes(root, config["lanes"], SMALL))
+    config = read_config(root)
+    lanes = load(root, config["lanes"], BAD_LANES)
     lane = next((name for name, owner in lanes.items() if owner == session), None)
     if lane is None:
         raise Quiet
-    lane = config.get("names", {}).get(lane, lane)
+    lane = config["names"].get(lane, lane)
     if not LANE.fullmatch(lane):
-        raise Quiet
-    lines = read_bytes(root, config["inbox"].replace("{lane}", lane), INBOX_CAP).split(b"\n")
+        raise Broken(BAD_LANES)
+    try:
+        lines = read_bytes(root, config["inbox"].replace("{lane}", lane), INBOX_CAP, "the inbox is too large").split(b"\n")
+    except FileNotFoundError as error:
+        raise Quiet from error
     try:
         mark = int(read_bytes(root, config["mark"].replace("{lane}", lane), SMALL))
     except FileNotFoundError:
         mark = 0
+    except ValueError:
+        mark = -1
     if mark < 0:
-        raise Quiet
+        raise Broken("the read mark is not a number")
     unread = [line for line in lines[mark:] if MESSAGE.match(line)]
     if not unread:
         raise Quiet
     now = dt.datetime.now(dt.timezone.utc)
     oldest = max(minutes_old(line, now) for line in unread)
-    return f"{label}: {len(unread)} unread, oldest {oldest} min: run {read.replace('{lane}', lane)}"
+    run = config["read"].replace("{lane}", lane)
+    return f"{config['label']}: {len(unread)} unread, oldest {oldest} min: run {run}"
 
 
 def switched_off(env):
@@ -115,7 +144,10 @@ def main():
     try:
         if not switched_off(os.environ):
             payload = json.loads(sys.stdin.buffer.read())
-            line = notice(payload, os.environ)
+            try:
+                line = notice(payload, os.environ)
+            except Broken as problem:
+                line = f"unread notice is not working: {problem}"
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": line}}))
     except Exception:  # a hook must never break the session
         pass
