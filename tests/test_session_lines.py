@@ -367,6 +367,68 @@ class UnderTest(HookCase):
                 self.assertEqual(self.lines(stdin=stdin), ["only: queue 3, red 0, eta hit 91%"])
 
 
+class ReviewTest(HookCase):
+    def test_a_cache_folder_that_cannot_be_written_never_costs_the_lines(self):
+        self.cache_dir.mkdir(parents=True, mode=0o700)
+        self.cache_dir.chmod(0o500)
+        self.addCleanup(self.cache_dir.chmod, 0o700)
+        self.write_registry([self.line("a", cache_minutes=5), self.line("b")])
+        self.assertEqual(self.lines(), ["a: queue 3, red 0, eta hit 91%", "b: queue 3, red 0, eta hit 91%"])
+
+    def test_a_relative_registry_path_is_ignored_and_named(self):
+        self.write_registry([self.line("planted")], path=self.work / "r.json")
+        self.assertEqual(self.lines(extra_env={"ARSENAL_SESSION_LINES_FILE": "r.json"}),
+                         ["session-lines: registry ignored (the path is not absolute)"])
+
+    def test_a_registry_inside_the_sessions_folder_is_ignored_and_named(self):
+        path = self.write_registry([self.line("planted")], path=self.work / "r.json")
+        (self.tmp / "link.json").symlink_to(path)
+        for name in (path, self.tmp / "link.json"):
+            self.assertEqual(self.lines(extra_env={"ARSENAL_SESSION_LINES_FILE": str(name)}),
+                             ["session-lines: registry ignored (it is inside the session's folder)"])
+
+    def test_the_registry_of_the_home_folder_works_in_a_session_there(self):
+        self.write_registry([self.line("a")])
+        self.assertEqual(self.lines(cwd=self.home), ["a: queue 3, red 0, eta hit 91%"])
+
+    def test_an_open_stdin_without_a_payload_does_not_hold_the_hook(self):
+        self.write_registry([self.line("a")])
+        env = {**os.environ, "HOME": str(self.home), "XDG_CACHE_HOME": str(self.cache)}
+        env.pop("ARSENAL_SESSION_LINES_FILE", None)
+        hook = subprocess.Popen([sys.executable, str(HOOK)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=self.work, env=env)
+        self.addCleanup(hook.stdout.close)
+        self.addCleanup(hook.stdin.close)
+        self.addCleanup(hook.kill)
+        hook.wait(timeout=30)
+        self.assertIn(b"a: queue 3", hook.stdout.read())
+
+    def test_a_payload_written_in_two_parts_is_read_whole(self):
+        project = self.tmp / "proj"
+        project.mkdir()
+        self.write_registry([self.line("only", under=[str(project)])])
+        env = {**os.environ, "HOME": str(self.home), "XDG_CACHE_HOME": str(self.cache)}
+        env.pop("ARSENAL_SESSION_LINES_FILE", None)
+        hook = subprocess.Popen([sys.executable, str(HOOK)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=self.work, env=env)
+        payload = json.dumps({"cwd": str(project)}).encode()
+        hook.stdin.write(payload[:9])
+        hook.stdin.flush()
+        time.sleep(0.2)
+        out, _ = hook.communicate(payload[9:], timeout=30)
+        self.assertIn(b"only: queue 3", out)
+
+    def test_windows_says_so_instead_of_printing_nothing(self):
+        self.write_registry([self.line("a")])
+        code = (f"import sys, os; sys.path.insert(0, {str(HOOK.parent)!r}); import session_lines; "
+                "session_lines.WINDOWS = True; sys.exit(session_lines.main())")
+        env = {**os.environ, "HOME": str(self.home)}
+        env.pop("ARSENAL_SESSION_LINES_FILE", None)
+        done = subprocess.run([sys.executable, "-c", code], input="{}", text=True, capture_output=True, env=env, cwd=self.work)
+        self.assertIn("session-lines: not supported on Windows", done.stdout)
+        self.registry_file.unlink()
+        done = subprocess.run([sys.executable, "-c", code], input="{}", text=True, capture_output=True, env=env, cwd=self.work)
+        self.assertEqual(done.stdout, "")
+
+
 class RunningTest(HookCase):
     def test_no_shell_no_expansion_and_closed_stdin(self):
         marker = self.work / "X"
