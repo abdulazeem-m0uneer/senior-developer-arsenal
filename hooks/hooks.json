@@ -50,6 +50,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/skill_router.py\" || python \"${CLAUDE_PLUGIN_ROOT}/hooks/skill_router.py\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/unread_notice.py\" || python \"${CLAUDE_PLUGIN_ROOT}/hooks/unread_notice.py\"",
+            "timeout": 5
           }
         ]
       }

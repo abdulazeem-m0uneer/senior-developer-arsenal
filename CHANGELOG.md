@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.44.0] - 2026-11-30
+
+### Added
+
+- Unread notice: a UserPromptSubmit hook (`hooks/unread_notice.py`) that prints one line when the session's lane has unread lines in its inbox file (`bus: 3 unread, oldest 90 min: run read.sh alpha`) and nothing otherwise. Off unless the project holds `.agents/unread-notice.json` (data only, paths inside the project; message texts are never printed) (#86).
+
 ## [1.43.0] - 2026-11-30
 
 ### Added
@@ -596,6 +602,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.44.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/86
 [1.43.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/85
 [1.42.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/84
 [1.41.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/83
