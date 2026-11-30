@@ -196,8 +196,9 @@ class RegistryTest(HookCase):
     def test_file_owned_by_another_user_is_ignored(self):
         import session_lines
         self.write_registry([self.line()])
-        with mock.patch.object(session_lines.os, "getuid", return_value=os.getuid() + 1):
-            entries, problem = session_lines.read_registry(self.registry_file)
+        with (mock.patch.object(session_lines.os, "getuid", return_value=os.getuid() + 1),
+              mock.patch.dict(os.environ, {"ARSENAL_SESSION_LINES_FILE": str(self.registry_file)})):
+            entries, problem = session_lines.read_registry(str(self.work))
         self.assertIsNone(entries)
         self.assertIn("owned", problem)
 

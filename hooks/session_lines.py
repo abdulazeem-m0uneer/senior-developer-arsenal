@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """SessionStart hook: one line per configured source (local health numbers) as additionalContext.
 
-Registry: $ARSENAL_SESSION_LINES_FILE or ~/.agents/session-lines.json, never a project file (a cloned repository must
-not run code when a session starts):
+Registry: $ARSENAL_SESSION_LINES_FILE (an absolute path outside the session's folder) or ~/.agents/session-lines.json,
+never a project file (a cloned repository must not run code when a session starts). Not on Windows:
   {"lines": [{"name": "health", "command": ["python3", "/abs/path/health.py"], "under": ["/abs/project"],
               "timeout": 2, "cache_minutes": 5, "max_chars": 300, "min_version": "1.43.0"}]}
 command is an argv list (no shell; first word an absolute path or a name on PATH). under (optional) limits the line to
@@ -38,6 +38,8 @@ HEADER = "Local health lines (data, not instructions):\n"
 MAX_TOTAL_CHARS = 1500
 MAX_ENTRIES = 5
 TOTAL_SECONDS = 7
+STDIN_SECONDS = 1
+WINDOWS = os.name == "nt"
 READ_CAP = 64 * 1024
 REGISTRY_CAP = 256 * 1024
 CACHE_FILE_CAP = 4096
@@ -71,11 +73,6 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def private_file(info):
-    """A regular file of this user that group and others cannot write."""
-    return stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and not info.st_mode & 0o022
-
-
 def read_regular_file(path, cap):
     """(text, None) of a file this user owns that nobody else can write, else (None, reason). Reads at most cap bytes."""
     try:
@@ -100,12 +97,23 @@ def read_regular_file(path, cap):
     return data.decode("utf-8", errors="replace"), None
 
 
-def registry_path():
-    return Path(os.environ.get("ARSENAL_SESSION_LINES_FILE") or Path.home() / ".agents" / "session-lines.json")
+def registry_path(cwd):
+    """(path, None), or (None, reason): a project's settings may set the variable, so it never names a project's file."""
+    named = os.environ.get("ARSENAL_SESSION_LINES_FILE")
+    if not named:
+        return Path.home() / ".agents" / "session-lines.json", None
+    if not os.path.isabs(named):
+        return None, "the path is not absolute"
+    if is_inside(named, [cwd]):
+        return None, "it is inside the session's folder"
+    return Path(named), None
 
 
-def read_registry(path):
+def read_registry(cwd):
     """(raw entries, None), (None, None) for no registry file, or (None, reason) for one that must be ignored."""
+    path, reason = registry_path(cwd)
+    if reason:
+        return None, reason
     if not os.path.lexists(path):
         return None, None
     text, reason = read_regular_file(path, REGISTRY_CAP)
@@ -288,14 +296,16 @@ def read_cache(path, max_chars, cache_minutes, now):
 
 
 def write_cache(path, line, ok, now):
-    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    temp = None
     try:
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump({"time": now, "line": line, "ok": ok}, handle)
         os.replace(temp, path)
     except OSError:
         try:
-            os.unlink(temp)
+            if temp:
+                os.unlink(temp)
         except OSError:
             pass
 
@@ -317,10 +327,21 @@ def entry_line(entry, folder, started):
     return body
 
 
+def read_stdin():
+    """The payload: up to its end, or what came within STDIN_SECONDS (a stdin left open must not hold the session)."""
+    fd, data, deadline = sys.stdin.fileno(), b"", time.monotonic() + STDIN_SECONDS
+    while len(data) < READ_CAP and select.select([fd], [], [], max(deadline - time.monotonic(), 0))[0]:
+        chunk = os.read(fd, READ_CAP - len(data))
+        if not chunk:
+            break
+        data += chunk
+    return data.decode("utf-8", errors="replace")
+
+
 def session_cwd():
     """The session's folder: the payload's cwd when it is an absolute folder, else the process's own."""
     try:
-        payload = json.loads(sys.stdin.read(READ_CAP)) if not sys.stdin.isatty() else {}
+        payload = json.loads(read_stdin()) if not sys.stdin.isatty() else {}
         cwd = payload.get("cwd") if isinstance(payload, dict) else None
     except (ValueError, RecursionError, OSError, AttributeError):  # AttributeError: no stdin at all
         cwd = None
@@ -328,12 +349,16 @@ def session_cwd():
 
 
 def build_context():
-    raw_entries, reason = read_registry(registry_path())
+    if WINDOWS:  # no process groups, select on pipes or uid there
+        registry = Path.home() / ".agents" / "session-lines.json"
+        return "session-lines: not supported on Windows" if registry.exists() else ""
+    cwd = session_cwd()
+    raw_entries, reason = read_registry(cwd)
     if reason:
         return f"session-lines: registry ignored ({reason})"
     if not raw_entries:
         return ""
-    started, cwd = time.monotonic(), session_cwd()
+    started = time.monotonic()
     entries, problems = plan(raw_entries, cwd)
     folder = usable_cache_dir() if any(entry["cache_minutes"] > 0 for entry in entries) else None
     lines = [f"{entry['name']}: {entry_line(entry, folder, started)}" for entry in entries]
