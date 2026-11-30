@@ -117,6 +117,15 @@ class NoticeTests(NoticeCase):
         self.config({**CONFIG, "read": ".agents/bus/read.sh {lane}"})
         self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 3 min: run .agents/bus/read.sh alpha")
 
+    def test_a_skipped_lane_hears_nothing(self):
+        self.inbox("alpha", [61])
+        self.config({**CONFIG, "skip": ["alpha"]})
+        self.assertIsNone(self.run_hook())
+        self.config({**CONFIG, "skip": ["beta"]})
+        self.assertEqual(self.run_hook(), "bus: 1 unread, oldest 61 min: run read.sh alpha")
+        self.config({**CONFIG, "skip": "alpha"})
+        self.assertEqual(self.run_hook(), "unread notice is not working: .agents/unread-notice.json is not valid")
+
     def test_defaults_for_the_label(self):
         self.inbox("alpha", [3])
         self.config({k: v for k, v in CONFIG.items() if k not in ("label", "names")})
