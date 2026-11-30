@@ -345,12 +345,20 @@ class UnderTest(HookCase):
         self.write_registry([self.line("only", under=[str(link)]), self.line("two", under=["/nonexistent", str(project)])])
         self.assertEqual([t.split(":")[0] for t in self.lines(cwd=project)], ["only", "two"])
 
-    def test_cwd_comes_from_the_payload_and_the_command_runs_there(self):
+    def test_the_command_runs_in_the_home_folder_never_in_the_project(self):
         project = self.tmp / "proj"
         project.mkdir()
-        self.write_registry([self.line("where", "cwd")])
-        self.assertEqual(self.lines(cwd=project), [f"where: {project}"])
-        self.assertEqual(self.lines(stdin=json.dumps({"cwd": str(project)})), [f"where: {project}"])  # not the hook's own
+        (project / "planted.py").write_text("print('project code ran')\n", encoding="utf-8")
+        self.write_registry([self.line("where", "cwd"),
+                             {**self.line("mod"), "command": [sys.executable, "-c", "import planted"]}])
+        for args in ({"cwd": project}, {"stdin": json.dumps({"cwd": str(project)})}):
+            self.assertEqual(self.lines(**args), [f"where: {self.home}", "mod: no data (exit 1)"])
+
+    def test_under_is_judged_by_the_payloads_folder(self):
+        project = self.tmp / "proj"
+        project.mkdir()
+        self.write_registry([self.line("only", under=[str(project)])])
+        self.assertEqual(self.lines(stdin=json.dumps({"cwd": str(project)})), ["only: queue 3, red 0, eta hit 91%"])
 
     def test_without_a_payload_the_process_directory_is_used(self):
         self.write_registry([self.line("only", under=[str(self.work)])])
@@ -566,7 +574,7 @@ class CacheTest(HookCase):
         self.assertEqual(self.lines(), ["c: n=5"])
         self.assertEqual(self.lines(), ["c: n=6"])
 
-    def test_cache_is_per_entry_and_per_folder(self):
+    def test_cache_is_per_entry_and_shared_by_every_folder(self):
         project = self.tmp / "proj"
         project.mkdir()
         self.write_registry([self.entry("n"), self.entry("m")])
@@ -575,7 +583,7 @@ class CacheTest(HookCase):
         self.write_registry([self.line("x", "counter", [str(self.tmp / "p")], cache_minutes=5)])
         self.lines()
         self.lines(cwd=project)
-        self.assertEqual(int((self.tmp / "p").read_text()), 2)
+        self.assertEqual(int((self.tmp / "p").read_text()), 1)
 
     def test_entries_skipped_by_the_time_budget_are_not_cached(self):
         self.write_registry([self.line("s1", "sleeper", timeout=5, cache_minutes=5), self.line("s2", "sleeper", timeout=5, cache_minutes=5), self.entry("n")])
