@@ -75,6 +75,7 @@ Reviewer gets three paths (brief, report, package) plus the plan's Global Constr
 - Part 1 spec compliance: missing, extra, misunderstood; a batched brief is checked file by file; `cannot verify from diff` items listed separately. Part 2 quality: separation, error handling, DRY without premature abstraction, edge cases, tests assert behaviour not mocks, file responsibility and growth caused by this change.
 - Severity: Critical; Important (cannot be trusted until fixed: wrong or fragile behaviour, missed requirement, verbatim duplicated logic, swallowed errors, assertion-free tests); Minor (polish, broader coverage). Something the plan mandates that the rubric calls a defect is still a finding, labelled plan-mandated.
 - Output begins with the spec verdict; every line is a verdict, a `file:line` finding, or a check run.
+- The brief asks for findings only (severity, file:line, issue, fix), never for the reviewer's reasoning or thinking: such a request can end the run in a model safeguard stop.
 
 Controller rules: never write `do not flag X` or `at most Minor` into a reviewer prompt (pre-judging); never add open-ended directives (`check all uses`) without a task-specific reason; resolve every `cannot verify` item yourself before marking the task complete.
 

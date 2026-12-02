@@ -80,6 +80,7 @@ Before delivering the report:
 
 ## 4. ⚡ Token-Saving Execution Rule
 
+- **Findings, Not Reasoning**: A reviewer brief asks for findings only (severity, file:line, issue, fix), never for the reviewer's reasoning or thinking: such a request can end the run in a model safeguard stop.
 - **Zero Fluff**: Start directly with the vulnerability table; no audit introduction.
 - **Surgical Remediations**: Provide 2-5 line fixes only. Never reprint unchanged files.
 - **Targeted Reads**: Open only the files your search tool flagged, at the flagged lines.

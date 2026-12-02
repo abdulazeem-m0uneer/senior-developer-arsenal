@@ -158,6 +158,12 @@ The plugin's `PreToolUse` hook (`hooks/guard_lessons.py`) applies the built-in r
   {"rule": "replace-dollar", "lesson": "G009", "min_version": "1.40.0"},
 ```
 
+`reasoning-request` is off until an entry names it (give it `"min_version": "1.44.1"`). A subagent or workflow brief that asks the model to show, explain, share or include its reasoning or thinking, to think step by step, or for a chain of thought can end the run in a model safeguard stop, and a review needs findings only. It refuses such an Agent or Task prompt, or inline Workflow script, and asks for findings only (severity, file:line, issue, fix). A phrase negated earlier in its clause ("do not show your reasoning") or written in quotes passes; a Workflow given by `scriptPath` is not read.
+
+```json
+  {"rule": "reasoning-request", "lesson": "G900", "min_version": "1.44.1"},
+```
+
 ```json
 {"guards": [
   {"rule": "tool-result-read", "lesson": "L113", "min_version": "1.33.5"}

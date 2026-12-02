@@ -52,6 +52,7 @@ from pathlib import Path
 
 import guard_buffered_follow
 import guard_calendar
+import guard_reasoning_request
 import guard_ci_rerun
 import guard_commit_push
 import guard_container_limits
@@ -130,7 +131,7 @@ OOM_TIMEOUT = ('; or, if it ran out its timeout limit, confirm that with python3
 # off until a registry entry names it
 OPT_IN = frozenset(("rerun-after-red", "shell-syntax", "unseen-hash", "typed-sha", "oom-first", "timer-safety",
                     "live-script", "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read",
-                    "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail"))
+                    "reasoning-request", "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail"))
 ENTRY_KEYS = {"rule", "lesson", "reason", "enabled", "programs", "min_version", "workweek", "exceptions", "approvers",
               "shell", "window_mb", "allow", "guessed_times", "confirm", "hint", "no_queue_env", "paths", "scratch",
               "compose_project"}
@@ -444,7 +445,7 @@ OUTBOUND = ("calendar", "unseen-hash", "unseen-time")
 UNSEEN_RULES = ("unseen-hash", "unseen-time")  # the outbound rules that read the session transcript
 WHOLE_COMMAND = frozenset(("pipe-exit", "shell-syntax", "typed-sha", "oom-first", "timer-safety", "live-script",
                            "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read", "container-limits",
-                           "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail") + OUTBOUND)
+                           "reasoning-request", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail") + OUTBOUND)
 BUILT_IN.update(dict.fromkeys(WHOLE_COMMAND, lambda cmd, entry: False))  # judged by their own code: see judge, judge_outbound
 
 
@@ -909,8 +910,10 @@ def judge_outbound(tool_name, tool_input, cwd, transcript=None, agent_id=None):
     when it is clean or switched off.
     transcript, agent_id: the session transcript path and the subagent id, read by unseen-hash."""
     for name, entry, _ in rules(cwd):
-        if name in ("timer-safety", "live-script", "durable-path", "tool-result-read", "buffered-follow"):
+        if name in ("timer-safety", "live-script", "durable-path", "tool-result-read", "buffered-follow",
+                    "reasoning-request"):
             problem = (monitor_problem(tool_name, tool_input) if name == "buffered-follow"
+                       else guard_reasoning_request.problem(tool_name, tool_input) if name == "reasoning-request"
                        else guard_timer.file_problem(tool_name, tool_input) if name == "timer-safety"
                        else guard_tool_result_read.problem(tool_name, tool_input, entry) if name == "tool-result-read"
                        else guard_durable_path.file_problem(tool_name, tool_input, entry) if name == "durable-path"
