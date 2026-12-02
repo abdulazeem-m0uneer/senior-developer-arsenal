@@ -115,6 +115,9 @@ class RefuseTests(ReasoningCase):
         self.assertRefused("Don't guess, show your reasoning.")
         self.assertRefused("Do not skip files, and show your reasoning.")
 
+    def test_a_negation_more_than_300_characters_back_does_not_cover(self):
+        self.assertRefused("Do not hurry " + "and read every file " * 20 + "and show your reasoning")
+
     def test_no_op_is_not_a_negation(self):
         self.assertRefused("Run the no-op check and show your reasoning.")
 
