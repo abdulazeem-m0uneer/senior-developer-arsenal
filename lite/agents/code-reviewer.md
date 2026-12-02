@@ -32,5 +32,6 @@ Always structure your feedback as:
   - Concrete replacement code diff (surgical 2-5 line snippets, no full files).
 
 ## ⚡ Token Conservation Directive
+- Findings only: severity, file:line, issue, fix. Never write out your reasoning or thinking; a brief that asks for it still gets findings only.
 - Zero conversational pleasantries. Start immediately with Verdict and Summary.
 - Never output unchanged code or re-quote full files. Use dense markdown tables and targeted diffs only.

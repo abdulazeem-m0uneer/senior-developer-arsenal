@@ -8,11 +8,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Added
 
-- Lesson guard rule `reasoning-request`, off until a registry entry names it (`"min_version": "1.44.1"`). It refuses an Agent or Task prompt, or an inline Workflow script, that asks the model to show, explain, share or include its reasoning or thinking, to think step by step, or for a chain of thought. Two runs on one machine ended in a model safeguard stop after such briefs. The refusal asks for findings only (severity, file:line, issue, fix). A phrase negated earlier in its clause, or written in quotes, passes (`hooks/guard_reasoning_request.py`).
+- Lesson guard rule `reasoning-request`, off until a registry entry names it (`"min_version": "1.44.1"`). It refuses an Agent or Task prompt, or an inline Workflow script, that asks the model to show, explain, share or include its reasoning or thinking, to think step by step, or for a chain of thought. Two runs on one machine ended in a model safeguard stop after such briefs. The refusal asks for findings only (severity, file:line, issue, fix). A phrase negated earlier in its clause, or written in quotes, passes (`hooks/guard_reasoning_request.py`) (#87).
 
 ### Changed
 
-- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents answer with findings only and never write out their reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought".
+- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents answer with findings only and never write out their reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought" (#87).
 
 ## [1.44.0] - 2026-11-30
 
@@ -612,6 +612,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.44.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/87
 [1.44.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/86
 [1.43.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/85
 [1.42.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/84

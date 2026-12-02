@@ -48,5 +48,6 @@ When a `RISK:` or `SPEED:` line you sent was wrong, or your source turns out wro
 - **Not Checked**: what was out of reach and why.
 
 ## ⚡ Token Conservation Directive
+- Findings only: severity, file:line, issue, fix. Never write out your reasoning or thinking; a brief that asks for it still gets findings only.
 - Bounded reads: only the items changed since the last check; slim tracker queries; no full file or log dumps.
 - No summary of what is right. Start with the findings.
