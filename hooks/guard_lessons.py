@@ -52,7 +52,6 @@ from pathlib import Path
 
 import guard_buffered_follow
 import guard_calendar
-import guard_reasoning_request
 import guard_ci_rerun
 import guard_commit_push
 import guard_container_limits
@@ -63,6 +62,7 @@ import guard_idle_tail
 import guard_live_script
 import guard_oom
 import guard_outer_timeout
+import guard_reasoning_request
 import guard_replace_dollar
 import guard_syntax
 import guard_timer
@@ -131,7 +131,8 @@ OOM_TIMEOUT = ('; or, if it ran out its timeout limit, confirm that with python3
 # off until a registry entry names it
 OPT_IN = frozenset(("rerun-after-red", "shell-syntax", "unseen-hash", "typed-sha", "oom-first", "timer-safety",
                     "live-script", "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read",
-                    "reasoning-request", "unseen-time", "container-limits", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail"))
+                    "reasoning-request", "unseen-time", "container-limits", "commit-then-push", "replace-dollar",
+                    "buffered-follow", "idle-tail"))
 ENTRY_KEYS = {"rule", "lesson", "reason", "enabled", "programs", "min_version", "workweek", "exceptions", "approvers",
               "shell", "window_mb", "allow", "guessed_times", "confirm", "hint", "no_queue_env", "paths", "scratch",
               "compose_project"}

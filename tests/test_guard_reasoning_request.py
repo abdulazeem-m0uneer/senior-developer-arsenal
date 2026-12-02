@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -98,6 +99,28 @@ class RefuseTests(ReasoningCase):
     def test_negation_in_an_earlier_clause_does_not_cover(self):
         self.assertRefused("Never skip a file; explain your reasoning for each.")
 
+    def test_show_reasoning_without_owner(self):
+        self.assertRefused("Show reasoning for each finding.")
+
+    def test_step_by_step_reasoning(self):
+        self.assertRefused("Provide step-by-step reasoning.")
+
+    def test_write_down_your_reasoning(self):
+        self.assertRefused("Write down your reasoning before the verdict.")
+
+    def test_the_models_reasoning(self):
+        self.assertRefused("Show the model's reasoning.")
+
+    def test_a_comma_ends_the_negated_clause(self):
+        self.assertRefused("Don't guess, show your reasoning.")
+        self.assertRefused("Do not skip files, and show your reasoning.")
+
+    def test_no_op_is_not_a_negation(self):
+        self.assertRefused("Run the no-op check and show your reasoning.")
+
+    def test_a_phrase_after_a_quoted_mention_is_still_judged(self):
+        self.assertRefused('The rule names "chain of thought". Think step by step.')
+
     def test_reason_names_findings_only(self):
         hit = self.assertRefused("Show your reasoning.")
         self.assertIn("findings only", hit.reason)
@@ -140,6 +163,46 @@ class PassTests(ReasoningCase):
 
     def test_reviewer_asks_for_reasoning_answer_with_evidence(self):
         self.assertPasses("The PR reviewer asks for reasoning: answer with evidence.")
+
+    def test_adr_brief_that_explains_its_reasoning(self):
+        self.assertPasses("Record the decision and explain its reasoning in the Context section.")
+        self.assertPasses("Each option must include its reasoning and trade-offs.")
+        self.assertPasses("Explain the reasoning behind the chosen index.")
+
+    def test_a_request_for_opinions(self):
+        self.assertPasses("Please share your thoughts on the API naming.")
+
+    def test_work_step_by_step_through_a_runbook(self):
+        self.assertPasses("Work step by step through the runbook.")
+
+    def test_quoted_phrase_with_trailing_punctuation(self):
+        self.assertPasses('The brief said "show your reasoning." and was stopped.')
+
+    def test_the_rules_own_docs_and_the_findings_only_lines_pass(self):
+        root = HOOKS.parent
+        texts = [(root / "hooks" / "guard_lessons_docs.py").read_text(encoding="utf-8").split("  reasoning-request  ")[1]
+                 .split("\nAlso not seen")[0]]
+        log = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        texts.append(log.split("## [1.44.1]")[1].split("## [1.44.0]")[0])
+        ref = root / ".agents" / "skills" / "lessons-learned" / "references" / "lesson-format-and-promotion.md"
+        texts.append(next(line for line in ref.read_text(encoding="utf-8").splitlines()
+                          if line.startswith("`reasoning-request` is off")))
+        for name in ("code-reviewer", "security-auditor", "spec-reviewer", "infra-reviewer", "risk-manager"):
+            texts.append((root / ".agents" / "subagents" / "prompts" / f"{name}.md").read_text(encoding="utf-8"))
+        for path in ("code-review/SKILL.md", "deep-review/SKILL.md", "security-audit/SKILL.md",
+                     "autonomous-run/references/delegation-patterns.md",
+                     "implementation-plan/references/execution-loop.md"):
+            texts.append((root / ".agents" / "skills" / path).read_text(encoding="utf-8"))
+        for text in texts:
+            with self.subTest(text=text[:60]):
+                self.assertGreater(len(text), 40)
+                self.assertPasses(text)
+
+    def test_many_negated_phrases_in_a_large_prompt_stay_fast(self):
+        prompt = "not show your reasoning\n" * 9000
+        started = time.monotonic()
+        self.assertPasses(prompt)
+        self.assertLess(time.monotonic() - started, 1.5)
 
     def test_other_tools_are_not_judged(self):
         self.assertIsNone(self.judge("SendMessage", {"to": "pm", "message": "Show your reasoning."}))

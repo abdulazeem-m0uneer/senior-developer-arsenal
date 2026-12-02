@@ -8,11 +8,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Added
 
-- Lesson guard rule `reasoning-request`, off until a registry entry names it (`"min_version": "1.44.1"`). It refuses an Agent or Task prompt, or an inline Workflow script, that asks the model to show, explain, share or include its reasoning or thinking, to think step by step, or for a chain of thought. Two runs on one machine ended in a model safeguard stop after such briefs. The refusal asks for findings only (severity, file:line, issue, fix). A phrase negated earlier in its clause, or written in quotes, passes (`hooks/guard_reasoning_request.py`) (#87).
+- Lesson guard rule `reasoning-request`, off until a registry entry names it (`"min_version": "1.44.1"`). It refuses an Agent or Task prompt, or an inline Workflow script, that asks the model for its reasoning: one of "show", "explain", "share", "include", "give", "write out", "write down", "spell out", "output", "print", "reveal", "detail", "describe" or "walk me through" before "your reasoning" (also "thinking", "thought process" and "the model's reasoning"), or "show reasoning", "think step by step", "reason step by step", "step-by-step reasoning" or "chain of thought" (any case, hyphens too). Two runs on one machine ended in a model safeguard stop after such briefs. The refusal asks for findings only (severity, file:line, issue, fix). A phrase negated earlier in its clause ("do not show your reasoning"; a clause ends at . , ; : ! ? or a line end), or written in quotes, passes; so do "its reasoning", "the reasoning" and "your thoughts" (an ADR or a request for opinions) (`hooks/guard_reasoning_request.py`) (#87).
 
 ### Changed
 
-- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents answer with findings only and never write out their reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought" (#87).
+- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents answer with findings only and never write out their reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought". The guard hook judges its deny rules before the subagent model-tier ask, so an ask never hides a refusal (#87).
 
 ## [1.44.0] - 2026-11-30
 
