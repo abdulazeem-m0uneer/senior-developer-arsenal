@@ -228,6 +228,17 @@ RULES = r"""Built-in rules:
                      persisted oversized tool result. The reason says to narrow the source (a filter, a smaller
                      query, an extraction prompt). Other files there (memory, transcripts) pass. Fails open. See
                      guard_tool_result_read.py.
+  reasoning-request  off until a registry entry names it (give it "min_version": "1.44.1"). The prompt of an Agent or
+                     Task call, or the inline script of a Workflow call (judge_outbound), that asks the model for its
+                     reasoning: one of "show", "explain", "share", "include", "give", "write out", "write down",
+                     "spell out", "output", "print", "reveal", "detail", "describe" or "walk me through" before "your
+                     reasoning" (also "thinking", "thought process" and "the model's reasoning"), or "show reasoning",
+                     "think step by step", "reason step by step", "step-by-step reasoning" or "chain of thought" (any
+                     case, hyphens too); such a request can end the run in a model safeguard stop. A phrase negated
+                     earlier in its clause ("do not show your reasoning"; a clause ends at . , ; : ! ? or a line end),
+                     or written in quotes, passes; so do "its reasoning", "the reasoning" and "your thoughts" (an ADR
+                     or a request for opinions). The reason asks for findings only (severity, file:line, issue, fix).
+                     Fails open. See guard_reasoning_request.py.
 Also not seen: a pgrep inside a quoted "$(...)" in a loop condition or in the loop body (`while true; do pgrep -f x
 || break; done`), and a here-document fed to a shell
 (`bash <<EOF`), whose body is dropped as data.
@@ -238,6 +249,6 @@ to 40 characters; oom-first and commit-then-push read the session state file onc
 `systemd-analyze calendar` (2 s at most) only for a Write, Edit or MultiEdit of a .timer file holding OnCalendar=
 values, and reads the edited unit file (256 KB at most) only for an edit of a .timer or .service file; live-script
 reads /proc (at most 2000 of this user's pids, 50 ms) for a Write, Edit or MultiEdit of an existing file;
-dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail and tool-result-read are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
+dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail, tool-result-read and reasoning-request are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
 unit, crontab or at file for an Edit, 256 KB at most).
 """

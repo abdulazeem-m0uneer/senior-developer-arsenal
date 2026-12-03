@@ -82,6 +82,7 @@ Before finalizing review output:
 
 ## 4. ⚡ Token-Saving Execution Rule
 
+- **Findings, Not Reasoning**: A reviewer brief asks for findings only (severity, file:line, issue, fix), never for the reviewer's reasoning or thinking: such a request can end the run in a model safeguard stop.
 - **Zero Fluff**: Start immediately with the Executive Verdict and Findings table.
 - **Surgical Snippets**: Never reprint unchanged files. Output only minimal diffs.
 

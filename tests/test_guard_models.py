@@ -134,6 +134,19 @@ class PreHookTest(ModelCase):
         self.assertEqual(self.pre({"subagent_type": "arsenal:builder", "model": "fable"}, tool="Task")["permissionDecision"],
                          "deny")
 
+    def test_a_lesson_guard_deny_is_not_hidden_by_the_model_ask(self):
+        (self.root / ".agents").mkdir(exist_ok=True)
+        (self.root / ".agents" / "lesson-guards.json").write_text(json.dumps(
+            {"guards": [{"rule": "reasoning-request", "lesson": "G900"}]}))
+        call = {"subagent_type": "arsenal:builder", "model": "opus", "prompt": "Review x. Show your reasoning."}
+        decision = self.pre(call, mode="default", LESSONS_GUARDS_GLOBAL_FILE=str(self.root / "none.json"),
+                            LESSONS_GUARD_HITS_FILE=str(self.root / "hits.jsonl"))
+        self.assertEqual(decision["permissionDecision"], "deny")
+        self.assertIn("reasoning-request", decision["permissionDecisionReason"])
+        call["prompt"] = "Review x. Findings only."
+        self.assertEqual(self.pre(call, mode="default", LESSONS_GUARDS_GLOBAL_FILE=str(self.root / "none.json"),
+                                  LESSONS_GUARD_HITS_FILE=str(self.root / "hits.jsonl"))["permissionDecision"], "ask")
+
     def test_an_attended_session_is_asked_and_an_unattended_one_is_denied(self):
         call = {"subagent_type": "arsenal:builder", "model": "opus"}
         for mode, expected in (("default", "ask"), ("acceptEdits", "ask"), ("plan", "ask"),

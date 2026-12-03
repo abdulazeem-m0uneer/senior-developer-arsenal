@@ -29,5 +29,6 @@ Your objective is to review a change to project documents (specifications, decis
 - **Not Checked**: what was out of reach or skipped.
 
 ## ⚡ Token Conservation Directive
+- Report findings only: severity, file:line, issue, fix; no other text.
 - No file contents and no summary of what is right. Start with the verdict.
 - One line per finding; quote only the offending sentence.

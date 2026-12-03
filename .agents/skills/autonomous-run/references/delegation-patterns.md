@@ -50,7 +50,7 @@ or exactly one terminal token as the first word: `too-big`, `needs-confirm`, `am
 path:line: <severity>: <problem>. <fix>.
 totals: <n blocker> <n high> <n medium> <n low>
 ```
-or `No issues.` Findings sorted by file then line.
+or `No issues.` Findings sorted by file then line. The brief asks for these lines only, never for the reviewer's reasoning or thinking (such a request can end the run in a model safeguard stop).
 
 Helpers drop the compressed shape for security warnings, irreversible-action confirmations, and any line that could be misread as a fragment; they resume the shape afterwards. Output that a human will read directly is paraphrased by the caller; contract output is for the caller.
 

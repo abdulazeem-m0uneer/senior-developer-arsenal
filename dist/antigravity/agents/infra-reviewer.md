@@ -30,5 +30,6 @@ Your objective is to review an infrastructure change (infrastructure as code, Ku
 - On a re-review, report only what remains, and attack the fix.
 
 ## ⚡ Token Conservation Directive
+- Report findings only: severity, file:line, issue, fix; no other text.
 - Start with the verdict. No restating of the diff.
 - Quote only the failing line and the decisive output of a check.

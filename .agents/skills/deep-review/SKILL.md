@@ -70,6 +70,7 @@ Close with: passes run, files reviewed, candidates raised / confirmed / refuted 
 
 ## 4. ⚡ Token-Saving Execution Rule
 
+- **Findings, Not Reasoning**: A reviewer brief asks for findings only (severity, file:line, issue, fix), never for the reviewer's reasoning or thinking: such a request can end the run in a model safeguard stop.
 - **Findings Table First**: No preamble; start with the verdict line and the table.
 - **Evidence, Not Excerpts**: Cite `file:line` and the proof in one sentence; never paste whole functions.
 - **Report Confirmed Only**: Refuted candidates are counted, not described.

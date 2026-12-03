@@ -654,10 +654,6 @@ def pre():
                               "calls: write the handoff or end report (Write or Edit of a .md file still works) and "
                               "end the turn. Only the operator lifts the limit, by editing or deleting that file.")
     tool_input = data.get("tool_input")
-    if data.get("tool_name") in ("Agent", "Task") and not switched_off("ARSENAL_SUBAGENT_MODEL", "any"):
-        refusal = model_refusal(tool_input)
-        if refusal:  # attended: the user may want the dearer model for this one call
-            return decide("deny" if data.get("permission_mode") in UNATTENDED_MODES else "ask", refusal)
     if data.get("tool_name") in WRITE_TOOLS and not switched_off("ARSENAL_GUARD_SCOPE"):
         refusal = scope_refusal(data.get("tool_name"), tool_input, cwd, report_write)
         if refusal:
@@ -667,6 +663,10 @@ def pre():
                                    data.get("agent_id"))
         if refusal:
             return decide("deny", refusal)
+    if data.get("tool_name") in ("Agent", "Task") and not switched_off("ARSENAL_SUBAGENT_MODEL", "any"):
+        refusal = model_refusal(tool_input)
+        if refusal:  # judged after the denies so an ask never hides one; attended: the user may want the dearer model
+            return decide("deny" if data.get("permission_mode") in UNATTENDED_MODES else "ask", refusal)
     command = tool_input.get("command") if isinstance(tool_input, dict) else None
     if data.get("tool_name") != "Bash" or not isinstance(command, str):
         return
