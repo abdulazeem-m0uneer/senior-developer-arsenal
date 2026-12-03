@@ -163,7 +163,7 @@ The four smart-* cases after the skill descriptions were cut from about 24,100 t
 
 Claude Code 2.1.327, arsenal 1.7.0, model `sonnet`, judge `haiku`, 5 run(s) per arm, total cost 1.0404 USD.
 
-Real task rebuilt as a small Python reconstruction of a production backend fix (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.
+Recorded under the case's earlier name and provider; re-keyed, not re-run. Real task rebuilt as a small Python reconstruction of a production backend fix (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.
 
 | Task | Arm | Runs | Mean score | Graders passed | Outcome checks passed | Cost per run (USD) | Input tokens per run | Output tokens per run | Turns per run |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

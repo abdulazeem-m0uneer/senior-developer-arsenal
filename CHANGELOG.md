@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   - Dark Screen (investigate) and Desktop Processes (autonomous-run): a dark screen is a power-save state first; read the session leader's process tree and the output power state, and never restart or kill desktop, session or editor processes.
   - Extra Slots (multi-session-delivery, quality-gate): no extra gate or test slot from load readings alone; cap each gate's workers and measure a full gate at that cap first.
   - Clock Hours (usage-stats): effort figures count clock hours plus the average number of parallel sessions, never the sum of session times.
-  - E2E Backend (test-strategy, smoke-test): an e2e or smoke environment follows the release staging serves, keeps the last verified release as fallback, and names the release and commit it ran on.
+  - E2E Backend (test-strategy): an e2e or smoke environment follows the release staging serves, keeps the last verified release as fallback, and names the release and commit it ran on.
   - Owned Worktrees (parallel-sessions, devops-ci): a clean-up never removes a worktree another job owns, and a scheduled job re-creates a missing worktree.
   - Scheduled Tests Early (multi-session-delivery, autonomous-run): run scheduled suites early on an idle machine, then read and rerun every red before the workday.
   - Forge 404 (devops-ci): a branch the forge cannot find is reported as `gone on the forge`, other read errors as `READ FAILED` with the status code.
@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Changed
 
 - The ui-ux-audit, data-privacy, frontend-audit, perf-audit and python-audit skills report only the output they define, and a brief that hands one of these audits to a subagent asks for that output only. The legacy-analyst subagent reports its Answer Shape sections and no other text. A test pins a findings-only line in every review skill and in each reviewer prompt.
-- The refund-capture eval case is renamed `real-gateway-refund-capture`, without the name of the project it came from, and its provider is now a neutral payment gateway. Its recorded results in `docs/eval-results.json` and `docs/EVALS.md` were re-keyed to the new name, not re-run.
+- The refund-capture eval case is renamed `real-gateway-refund-capture`, without the name of the project it came from, and its provider is now a made-up gateway (ExampleGateway). Its recorded results in `docs/eval-results.json` and `docs/EVALS.md` were re-keyed to the new name, not re-run.
 
 ## [1.44.1] - 2026-12-03
 

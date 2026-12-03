@@ -105,7 +105,7 @@ class EtaOnEverythingTests(unittest.TestCase):
                  ("BLOCKER PG-02 needs #736 ETA 10:00", "pg-02", "2026-11-19 10:00"),  # past today: tomorrow
                  ("START PG-03 x ETA 16:00", "pg-03", "2026-11-18 16:00"),  # this minute counts as now
                  ("START PG-04 x ETA 23:59", "pg-04", "2026-11-18 23:59"),
-                 ("BLOCKER PG-05 x ETA 11/22 12:00", "pg-05", "2026-11-22 12:00"),
+                 ("BLOCKER AB-05 x ETA 11/22 12:00", "ab-05", "2026-11-22 12:00"),
                  ("START PG-06, x ETA 2027-01-04 08:00", "pg-06", "2027-01-04 08:00"),
                  ("START PG-07 x ETA 01-28 10:00", "pg-07", "2027-01-28 10:00")]  # nearest year: next January
         for line, key, eta in cases:
@@ -190,7 +190,7 @@ class EtaOnEverythingTests(unittest.TestCase):
     def test_overdue_lists_late_items_with_redates_and_escalation(self):
         self.assert_sent("BLOCKER #740 payouts need a rebase - backend - ETA 11-18 18:00")
         self.assert_sent("BLOCKER: #740: rebase conflict again ETA: 11-19 9:00 because the plan changed")  # a re-date
-        self.assert_sent("START PG-05 page ETA 11/22 12:00")
+        self.assert_sent("START AB-05 page ETA 11/22 12:00")
         self.assert_sent("START PG-02 x ETA 11-19 08:00")
         self.assert_sent("DONE PG-02 merged 8043a3e9")
         code, out, _ = self.overdue("2026-11-19T11:00:00")
@@ -200,7 +200,7 @@ class EtaOnEverythingTests(unittest.TestCase):
         self.assertIn("| re-dated 1x | ESCALATE |", line)  # overdue and open 4 h or more
         self.assertEqual(self.overdue("2026-11-19T08:30:00")[1], "none")
         listed = self.overdue("2026-11-19T08:30:00", "--all")[1].splitlines()
-        self.assertEqual([row.split(" | ")[0] for row in listed], ["open #740", "open pg-05"])  # ETA order
+        self.assertEqual([row.split(" | ")[0] for row in listed], ["open #740", "open ab-05"])  # ETA order
 
     def test_escalation_thresholds(self):
         for eta in ("11-18 17:00", "11-18 18:00", "11-18 19:00"):
@@ -246,7 +246,7 @@ class EtaOnEverythingTests(unittest.TestCase):
 
     def test_waiting_lists_blockers_no_acting_session_has_taken(self):
         (self.bus / "lanes.txt").write_text("backend\nbackend-b\nweb\nqa\n", encoding="utf-8")
-        for sender, line in (("web", "BLOCKER PG-05 no startedAt - backend-b - ETA 11-22 12:00"),
+        for sender, line in (("web", "BLOCKER AB-05 no startedAt - backend-b - ETA 11-22 12:00"),
                              ("web", "BLOCKER PG-06 no totals - backend - ETA 11-22 12:00"),
                              ("backend", "START #746 PG-06 totals - ETA 19:00"),  # names the key: taken
                              ("qa", "BLOCKER X-1 own fix - qa - ETA 11-19 10:00"),  # own item: not waiting
@@ -261,7 +261,7 @@ class EtaOnEverythingTests(unittest.TestCase):
         code, out, _ = self.overdue(self.NOW, "--waiting")
         self.assertEqual(code, 0)
         rows = out.splitlines()
-        self.assertEqual([row.split(" | ")[0] for row in rows], ["WAITING pg-05", "WAITING pg-1"])
+        self.assertEqual([row.split(" | ")[0] for row in rows], ["WAITING ab-05", "WAITING pg-1"])
         self.assertEqual(rows[0].split(" | ")[1:3], ["blocked web", "needs backend-b (no open item from it)"])
         self.assertEqual(rows[1].split(" | ")[2], "needs backend (no open item from it)")
 

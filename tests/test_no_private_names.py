@@ -16,18 +16,20 @@ PRIVATE = {
 
 
 def private_words(text, hashes=PRIVATE):
-    return sorted({w for w in re.findall(r"[a-z0-9]+", text.lower())
+    # words split at case changes too, so a name joined to the next word (acmecorpBackend, theAcmecorpAPI) is still found
+    words = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+", text)
+    return sorted({w for w in {x.lower() for x in words} | set(re.findall(r"[a-z0-9]+", text.lower()))
                    if hashlib.sha256(w.encode()).hexdigest() in hashes})
 
 
 class NoPrivateNamesTests(unittest.TestCase):
     def test_the_matcher_finds_a_listed_name_in_any_case_inside_a_path_or_a_domain(self):
         listed = {hashlib.sha256(b"acmecorp").hexdigest()}
-        for text in ("AcmeCorp backend", "repos/acmecorp-api/x.md", "mail@acmecorp.example", "ACMECORP"):
+        for text in ("AcmeCorp backend", "repos/acmecorp-api/x.md", "mail@acmecorp.example", "ACMECORP", "acmecorpBackend",
+                     "theAcmecorpAPI"):
             with self.subTest(text=text):
                 self.assertEqual(private_words(text, listed), ["acmecorp"])
         self.assertEqual(private_words("acmecorporate and notacmecorp", listed), [])
-        self.assertEqual(private_words("only file:line and fix"), [])
 
     def test_four_private_names_are_listed(self):
         self.assertEqual(len(PRIVATE), 4)

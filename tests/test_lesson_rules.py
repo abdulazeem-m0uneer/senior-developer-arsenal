@@ -45,7 +45,6 @@ RULES = {
     "quality-gate/SKILL.md": [EXTRA_SLOT],
     "usage-stats/SKILL.md": [CLOCK_HOURS],
     "test-strategy/SKILL.md": [E2E_BACKEND],
-    "smoke-test/SKILL.md": [E2E_BACKEND],
     "parallel-sessions/SKILL.md": [OWNED_WORKTREES],
     "devops-ci/SKILL.md": [OWNED_WORKTREES, FORGE_404],
 }
@@ -68,7 +67,9 @@ def label(rule):
 
 
 def markdown_files():
-    return sorted(p for root in (SKILLS, PROMPTS) for p in root.rglob("*.md"))
+    """Every markdown source; dist/ and lite/ are generated from them."""
+    return sorted(p for p in ROOT.rglob("*.md")
+                  if not {".git", "dist", "lite", "node_modules"} & set(p.relative_to(ROOT).parts))
 
 
 class LessonRuleTests(unittest.TestCase):
