@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
-- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents answer with findings only and never write out their reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought". The guard hook judges its deny rules before the subagent model-tier ask, so an ask never hides a refusal (#87).
+- The code-reviewer, security-auditor, spec-reviewer, infra-reviewer and risk-manager subagents report findings only (severity, file:line, issue, fix) and no other text; their prompts no longer mention reasoning. The code-review, deep-review and security-audit skills, and the reviewer contracts in autonomous-run and implementation-plan, say that a reviewer brief asks for findings only, never for the reviewer's reasoning or thinking. The maintainer prompt no longer asks for a "chain of thought". The guard hook judges its deny rules before the subagent model-tier ask, so an ask never hides a refusal (#87).
 
 ## [1.44.0] - 2026-11-30
 

@@ -1,6 +1,7 @@
 """Tests for the opt-in reasoning-request lesson guard (hooks/guard_reasoning_request.py, wired in guard_lessons)."""
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -13,6 +14,7 @@ sys.path.insert(0, str(HOOKS))
 
 import guard_lessons  # noqa: E402
 
+REVIEWERS = ("code-reviewer", "security-auditor", "spec-reviewer", "infra-reviewer", "risk-manager")
 ENTRY = {"rule": "reasoning-request", "lesson": "G900", "min_version": "1.44.1"}
 REVIEW_BRIEF = ("Review the diff in /tmp/pkg/diff.patch against the plan in docs/plan.md. Read-only. Report findings "
                 "only, one per line: severity, file:line, issue, fix. End with totals, or `No issues.`")
@@ -190,7 +192,7 @@ class PassTests(ReasoningCase):
         ref = root / ".agents" / "skills" / "lessons-learned" / "references" / "lesson-format-and-promotion.md"
         texts.append(next(line for line in ref.read_text(encoding="utf-8").splitlines()
                           if line.startswith("`reasoning-request` is off")))
-        for name in ("code-reviewer", "security-auditor", "spec-reviewer", "infra-reviewer", "risk-manager"):
+        for name in REVIEWERS:
             texts.append((root / ".agents" / "subagents" / "prompts" / f"{name}.md").read_text(encoding="utf-8"))
         for path in ("code-review/SKILL.md", "deep-review/SKILL.md", "security-audit/SKILL.md",
                      "autonomous-run/references/delegation-patterns.md",
@@ -200,6 +202,14 @@ class PassTests(ReasoningCase):
             with self.subTest(text=text[:60]):
                 self.assertGreater(len(text), 40)
                 self.assertPasses(text)
+
+    def test_reviewer_prompts_never_mention_reasoning(self):
+        mention = re.compile(r"reason(ing)?|chain of thought|think step|show your (work|thinking)", re.IGNORECASE)
+        for name in REVIEWERS:
+            text = (HOOKS.parent / ".agents" / "subagents" / "prompts" / f"{name}.md").read_text(encoding="utf-8")
+            with self.subTest(reviewer=name):
+                self.assertIn("- Report findings only: severity, file:line, issue, fix; no other text.\n", text)
+                self.assertEqual(mention.findall(text), [])
 
     def test_many_negated_phrases_in_a_large_prompt_stay_fast(self):
         prompt = "not show your reasoning\n" * 9000
