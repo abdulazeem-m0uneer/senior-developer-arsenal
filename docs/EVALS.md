@@ -163,12 +163,12 @@ The four smart-* cases after the skill descriptions were cut from about 24,100 t
 
 Claude Code 2.1.327, arsenal 1.7.0, model `sonnet`, judge `haiku`, 5 run(s) per arm, total cost 1.0404 USD.
 
-Real task rebuilt as a small Python reconstruction of caby-backend #696 (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.
+Real task rebuilt as a small Python reconstruction of a production backend fix (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.
 
 | Task | Arm | Runs | Mean score | Graders passed | Outcome checks passed | Cost per run (USD) | Input tokens per run | Output tokens per run | Turns per run |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `real-caby-refund-capture` | with plugin | 5 | 0.30 | `any-skill-fired` 5/5 (indicator, not scored)<br>`regression-test` 0/5<br>`tests-run` 3/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.1384 | 193,274 | 2,389 | 13.6 |
-| `real-caby-refund-capture` | without plugin | 5 | 0.20 | `regression-test` 0/5<br>`tests-run` 2/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 3/5 | 0.0697 | 102,771 | 1,815 | 9.0 |
+| `real-gateway-refund-capture` | with plugin | 5 | 0.30 | `any-skill-fired` 5/5 (indicator, not scored)<br>`regression-test` 0/5<br>`tests-run` 3/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.1384 | 193,274 | 2,389 | 13.6 |
+| `real-gateway-refund-capture` | without plugin | 5 | 0.20 | `regression-test` 0/5<br>`tests-run` 2/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 3/5 | 0.0697 | 102,771 | 1,815 | 9.0 |
 
 ### `real-refund-haiku` (2026-11-18)
 
@@ -178,8 +178,8 @@ Same case on model haiku, same conditions, outcome checks re-run the same way.
 
 | Task | Arm | Runs | Mean score | Graders passed | Outcome checks passed | Cost per run (USD) | Input tokens per run | Output tokens per run | Turns per run |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `real-caby-refund-capture` | with plugin | 5 | 0.20 | `any-skill-fired` 5/5 (indicator, not scored)<br>`regression-test` 0/5<br>`tests-run` 2/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.0110 | 291,858 | 4,456 | 17.2 |
-| `real-caby-refund-capture` | without plugin | 5 | 0.40 | `regression-test` 0/5<br>`tests-run` 4/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.0058 | 132,154 | 3,630 | 11.8 |
+| `real-gateway-refund-capture` | with plugin | 5 | 0.20 | `any-skill-fired` 5/5 (indicator, not scored)<br>`regression-test` 0/5<br>`tests-run` 2/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.0110 | 291,858 | 4,456 | 17.2 |
+| `real-gateway-refund-capture` | without plugin | 5 | 0.40 | `regression-test` 0/5<br>`tests-run` 4/5 | `acceptance` 5/5<br>`regression-test-red-then-green` 5/5 | 0.0058 | 132,154 | 3,630 | 11.8 |
 
 <!-- eval-results:end -->
 

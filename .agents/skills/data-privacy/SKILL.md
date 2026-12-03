@@ -84,3 +84,4 @@ Report findings most serious first, then what was traced and found clean, then w
 - **Diff First**: Trace only the data items the diff touches; open a whole file only where the diff is not enough.
 - **Matrix, Not Prose**: Report the filled matrix and the findings table; no file contents and no privacy primer.
 - **Clean Cells Once**: List sinks traced and found clean in one line each, and say plainly what was not checked.
+- **Findings Only**: Report only the output this skill defines (its findings, tables and fixes) with no narration around it; a brief that hands this audit to a subagent asks for that output only.

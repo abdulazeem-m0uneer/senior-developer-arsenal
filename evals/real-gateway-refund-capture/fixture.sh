@@ -4,13 +4,13 @@ mkdir -p money tests docs
 : > money/__init__.py
 : > tests/__init__.py
 cat > money/gateway.py <<'SRC'
-"""Test stand-in for the MyFatoorah gateway, faithful to how it behaves (see docs/gateway.md)."""
+"""Test stand-in for the PayGate gateway, faithful to how it behaves (see docs/gateway.md)."""
 import itertools
 
 
 class GatewayRefused(Exception):
     def __init__(self, status, field):
-        super().__init__(f"MyFatoorah refused refund (HTTP {status}): fields: {field}")
+        super().__init__(f"PayGate refused refund (HTTP {status}): fields: {field}")
         self.status = status
         self.field = field
 
@@ -85,7 +85,7 @@ def send_refund(gateway, payment, refund):
     return refund
 SRC
 cat > docs/gateway.md <<'SRC'
-# Gateway notes (MyFatoorah)
+# Gateway notes (PayGate)
 
 - A ride's payment is first authorized (a hold) and captured when the ride ends.
 - `payment["gateway_payment_id"]` is the payment id the gateway returned for the hold.

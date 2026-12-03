@@ -59,6 +59,9 @@ Consult: [Pipeline & Deployment Reference](./references/pipeline-and-deploy.md)
 3. Schema changes follow expand/contract so the previous application version still runs after a rollback.
 4. Write the rollback command and its trigger condition into the plan before the first deploy.
 
+- **Owned Worktrees**: A disk clean-up never removes a worktree another job owns, detached or not; it checks the owner first, and its report lists each removed worktree with no owning job. A scheduled job re-creates its worktree when it is missing instead of failing.
+- **Forge 404**: A clean-up that cannot read a branch on the forge reports a 404 as `gone on the forge`, and `READ FAILED` with the status code only for other errors.
+
 ---
 
 ## 3. Verification Protocol

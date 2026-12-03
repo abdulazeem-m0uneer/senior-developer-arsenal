@@ -6448,7 +6448,7 @@
     },
     {
       "label": "real-refund-sonnet",
-      "note": "Real task rebuilt as a small Python reconstruction of caby-backend #696 (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.",
+      "note": "Real task rebuilt as a small Python reconstruction of a production backend fix (refund the captured transaction, not the hold), 5 runs per arm, model sonnet, no OS sandbox. Outcome checks re-run after the regression check learned to count a test added to an existing test file (Codex review on #21): most runs extended tests/test_refunds.py rather than adding a file.",
       "recorded": "2026-11-18",
       "claude_version": "2.1.327",
       "arsenal_version": "1.7.0",
@@ -6458,7 +6458,7 @@
       "cost_usd": 1.0404149,
       "partial": false,
       "cases": {
-        "real-caby-refund-capture": {
+        "real-gateway-refund-capture": {
           "with": [
             {
               "score": 0,
@@ -6778,7 +6778,7 @@
       "cost_usd": 0.08411606,
       "partial": false,
       "cases": {
-        "real-caby-refund-capture": {
+        "real-gateway-refund-capture": {
           "with": [
             {
               "score": 0,

@@ -69,6 +69,7 @@ Helpers drop the compressed shape for security warnings, irreversible-action con
 - Sending a builder to a file you have not located. It burns tokens re-discovering what the locator would have returned in ten lines.
 - Chaining locator to builder for a five-file refactor. The builder returns `too-big`.
 - Asking a findings-only reviewer for "general feedback". It has no channel for opinions.
+- **Safety Stops**: When a model safety stop ends a review, stop and tell the user; only the user answers it, in the session that got it. Never rerun the item on another model or order a model switch to get past it.
 - Expecting prose from a contract helper, or reading its reply to the user unparaphrased.
 - Spawning one helper per file. One helper with a wide brief and a fixed contract beats ten narrow ones; measure context use before launching a fleet.
 

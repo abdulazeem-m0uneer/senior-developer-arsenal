@@ -1,5 +1,5 @@
 """Hidden acceptance tests: the agent never sees this file.
-Rebuilt from caby-backend #696 (refund the captured transaction's PaymentId, not the hold's)."""
+Rebuilt from a production backend fix (refund the captured transaction's PaymentId, not the hold's)."""
 import unittest
 
 from money.gateway import StandInGateway
