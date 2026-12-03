@@ -34,8 +34,11 @@ class NoPrivateNamesTests(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", h) for h in PRIVATE))
 
     def test_no_tracked_file_names_a_private_project(self):
-        files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True,
-                               check=True).stdout.decode().split("\0")
+        if (ROOT / ".git").exists():
+            files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True,
+                                   check=True).stdout.decode().split("\0")
+        else:  # a copy of the tracked files only (the mutation check's), with no .git
+            files = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file()]
         self.assertGreater(len(files), 100)
         hits = {}
         for name in filter(None, files):
