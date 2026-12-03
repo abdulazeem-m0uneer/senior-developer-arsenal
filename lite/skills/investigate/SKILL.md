@@ -30,6 +30,8 @@ Activate this skill when:
 4. Build a red-capable loop before any hypothesis: one command, already run once, that goes red on this exact symptom. Consult: [Feedback Loop & Fix Discipline](./references/feedback-loop-and-fix-discipline.md)
 5. When the question is answered by recorded data (logs, traces, metrics, cost, benchmark runs) rather than by code, follow [Evidence Review](./references/evidence-review.md): aggregates to locate, a suspect cohort against a control to prove, record ids and the exact window in every finding, measured / inferred / verified figures kept in separate buckets, and payload bodies left unread unless the user asks.
 
+- **Dark Screen**: A dark screen is a power-save state first. Before naming a desktop or display cause, read the session leader's process tree (`loginctl show-session <id> -p Leader`, then `ps --ppid <leader>`) and the output power state (`wlopm` or `wlr-randr` on Wayland, `xset q` on X11). Never restart or kill desktop, session or editor processes to test a theory.
+
 ### Step 2: Formulate 5+ Competing Hypotheses
 Consult: [Investigation Template](./references/investigation-template.md)
 Generate at least 5 distinct, competing hypotheses covering:

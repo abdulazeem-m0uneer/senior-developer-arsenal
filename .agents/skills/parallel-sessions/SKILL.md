@@ -55,6 +55,8 @@ Consult: [Worktree Command Sheet & Collision Table](./references/worktrees-and-c
 3. Remove the worktree, delete the local and remote branch, and prune. Stale worktrees mislead the next session.
 4. Stop only the processes you started, by process id or by the port you own. Never kill by a broad name pattern: it takes down the other sessions' servers and test runs.
 
+- **Owned Worktrees**: A disk clean-up never removes a worktree another job owns, detached or not; it checks the owner first, and its report lists each removed worktree with no owning job. A scheduled job re-creates its worktree when it is missing instead of failing.
+
 ---
 
 ## 3. Verification Protocol

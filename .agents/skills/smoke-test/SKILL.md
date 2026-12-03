@@ -28,6 +28,7 @@ Activate this skill when:
 1. Define the targets: `local` (the application started from this checkout against a throwaway database) and each deployed environment by base URL.
 2. Run the suite from a checkout of exactly the commit the target was built from (a worktree is enough). A suite newer or older than the server judges it by the wrong routes and schemas.
 
+
 ### Step 2: Build the Four Layers
 Consult: [Smoke Suite Design](./references/smoke-suite-design.md)
 1. Layer 0, release identity: the health route answers 200 and names the commit it was built from, which must be the expected one.

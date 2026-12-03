@@ -117,7 +117,7 @@ class ChangelogTest(unittest.TestCase):
             linked = int(match.group(1))
             cited = [int(n) for n in CITED_PR.findall("\n".join(body))]
             self.assertTrue(all(n <= linked for n in cited),
-                            f"{heading}: links #{linked} but cites a later pull request {max(cited)}")
+                            f"{heading}: links #{linked} but cites a later pull request {max(cited, default=linked)}")
             if previous is not None:
                 self.assertGreater(linked, previous, f"{heading}: links #{linked}, not after the older release's #{previous}")
             previous = linked

@@ -38,6 +38,8 @@ Activate this skill when:
 2. Say these are counts from the user's own sessions, not proof of cause: there is no comparison group. For a causal claim, point to the evals.
 3. Never invent, round up or extrapolate a number; a 0 of 0 is reported as such.
 
+- **Clock Hours**: An effort or time figure counts clock hours (the union of active intervals) plus the average number of parallel sessions, never the sum of session times: subagent time runs inside its parent. A figure larger than the calendar hours of its period is wrong unless it is labelled session-hours and gives its parallel average.
+
 ### Step 4: Diagnose One Session
 1. `python3 <skill-dir>/scripts/usage_stats.py diagnose --last` (or `--session <id>`, or a transcript path; `--json` for machines) reads one session and its subagents.
 2. It reports four kinds of finding:

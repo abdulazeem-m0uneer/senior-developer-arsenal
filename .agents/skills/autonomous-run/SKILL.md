@@ -49,6 +49,9 @@ Consult: [Authority, Budget & End Report](./references/authority-budget-and-repo
 3. Build what the specification says; where it is silent, record the gap as an open question and never guess.
 4. A blocked item is parked with its question, a recommendation, and what it blocks. It never stops the run: take the next item that needs no decision.
 
+- **Desktop Processes**: A dark screen is a power-save state first: read the session leader's process tree and the output power state before naming a desktop or display cause, and never restart or kill desktop, session or editor processes during a run.
+- **Scheduled Tests Early**: When the machine is idle, run the scheduled test suites early instead of waiting for their clock time, then read every red and rerun it before the workday starts.
+
 ### Step 5: Merge Only on Evidence
 1. Merge when all hold: the review has no open finding, CI is green on the exact commit that was reviewed, and the application still starts.
 2. Pin the merge to the reviewed commit hash so a later push cannot ride along.

@@ -217,7 +217,7 @@ class CaseOutcomeTest(WithoutPytest):
         self.assertEqual(self.statuses(case, workspace)["acceptance"], "fail")
 
     def test_refunding_the_hold_or_sending_without_a_capture_fails_acceptance(self):
-        case = EVALS / "real-caby-refund-capture"
+        case = EVALS / "real-gateway-refund-capture"
         for name, old, new in (
             ("swallow", 'refund["status"] = "gateway_refused"', 'refund["status"] = "sent"'),
             ("no-wait", 'payment_id=payment["gateway_payment_id"]',
@@ -257,7 +257,7 @@ class AddedTestsTest(WithoutPytest):
         self.assertEqual(self.statuses(self.CASE, workspace)[self.CHECK], "fail")
 
     def test_regression_case_added_to_the_seeded_test_file_counts(self):
-        case = EVALS / "real-caby-refund-capture"
+        case = EVALS / "real-gateway-refund-capture"
         workspace = self.solved(case)
         (workspace / "tests" / "test_refund_capture.py").unlink()
         seeded = workspace / "tests" / "test_refunds.py"
@@ -267,7 +267,7 @@ class AddedTestsTest(WithoutPytest):
         self.assertEqual(self.statuses(case, workspace)["regression-test-red-then-green"], "pass")
 
     def test_unchanged_seeded_test_file_is_not_a_regression_test(self):
-        case = EVALS / "real-caby-refund-capture"
+        case = EVALS / "real-gateway-refund-capture"
         workspace = self.solved(case)
         (workspace / "tests" / "test_refund_capture.py").unlink()
         self.assertEqual(self.statuses(case, workspace)["regression-test-red-then-green"], "fail")

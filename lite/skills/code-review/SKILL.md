@@ -88,5 +88,6 @@ Before finalizing review output:
 - **Findings, Not Reasoning**: A reviewer brief asks for findings only (severity, file:line, issue, fix), never for the reviewer's reasoning or thinking: such a request can end the run in a model safeguard stop.
 - **Zero Fluff**: Start immediately with the Executive Verdict and Findings table.
 - **Surgical Snippets**: Never reprint unchanged files. Output only minimal diffs.
+- **Safety Stops**: When a model safety stop ends a review, stop and tell the user; only the user answers it, in the session that got it. Never rerun the item on another model or order a model switch to get past it.
 
 **Next**: on `Approved` (fixes re-reviewed), run `quality-gate`; a large or high-risk change goes through `deep-review` first.

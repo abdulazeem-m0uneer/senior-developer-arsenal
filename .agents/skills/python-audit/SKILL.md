@@ -62,3 +62,4 @@ Consult: [Python Static Analysis Reference](./references/python-rules.md)
 
 - Provide only the findings table and 2–5 line surgical code fixes.
 - Never reprint entire unchanged Python modules.
+- **Findings Only**: Report only the output this skill defines (its findings, tables and fixes) with no narration around it; a brief that hands this audit to a subagent asks for that output only.
