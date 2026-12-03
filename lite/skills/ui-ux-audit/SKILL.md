@@ -69,3 +69,4 @@ For app screens, substitute the tells list in `ui-ux-architect/references/app-sc
 
 - Deliver the structured matrix and surgical diffs only.
 - Never reprint entire page source code or generic styles.
+- **Findings Only**: Report only the output this skill defines (its findings, tables and fixes) with no narration around it; a brief that hands this audit to a subagent asks for that output only.

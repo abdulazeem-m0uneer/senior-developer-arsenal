@@ -40,6 +40,7 @@ Consult: [Test Layering & Test Doubles](./references/test-layering-and-doubles.m
 - **End-to-end** (few): critical user journeys only (sign-in, checkout, core CRUD), driven through the browser with Playwright.
 - **Smoke** (after every deploy): the journeys again, against the running environment, with data the suite creates through the API; see `smoke-test`.
 - Push every case to the lowest layer that can prove it.
+- **E2E Backend**: An e2e or smoke environment follows the release staging serves, keeps the last fully verified release as its fallback, and every result names the backend release and commit it ran on. Waiting for a release with no known gaps freezes the suite behind staging.
 
 ### Step 3: Enumerate Cases Before Writing
 Consult: [Edge Cases & Flakiness](./references/edge-cases-and-flakiness.md)

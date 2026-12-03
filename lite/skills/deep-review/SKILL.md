@@ -74,5 +74,6 @@ Close with: passes run, files reviewed, candidates raised / confirmed / refuted 
 - **Findings Table First**: No preamble; start with the verdict line and the table.
 - **Evidence, Not Excerpts**: Cite `file:line` and the proof in one sentence; never paste whole functions.
 - **Report Confirmed Only**: Refuted candidates are counted, not described.
+- **Safety Stops**: When a model safety stop ends a review, stop and tell the user; only the user answers it, in the session that got it. Never rerun the item on another model or order a model switch to get past it.
 
 **Next**: when no `[Blocker]` or `[High]` is open, run `quality-gate`.

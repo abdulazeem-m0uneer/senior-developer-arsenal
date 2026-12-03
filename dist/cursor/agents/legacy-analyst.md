@@ -25,5 +25,6 @@ Your objective is to answer "what does the legacy system do here?" from its sour
 - **Defects Seen**: bugs or security faults in the legacy, listed separately; they are for a decision, not silently kept or fixed.
 
 ## ⚡ Token Conservation Directive
+- Report findings only: the Answer Shape sections above, no other text.
 - Answer the question asked; no tour of the codebase.
 - Cite lines instead of pasting code; quote at most the one decisive line per rule.

@@ -4,6 +4,27 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.44.2] - 2026-12-03
+
+### Added
+
+- Rules learned from real runs now live in the skills that need them, each pinned word for word by `tests/test_lesson_rules.py` (once per file, outside code fences and comments, and only in the files named for it):
+  - Safety Stops (code-review, deep-review, autonomous-run delegation patterns): a model safety stop is answered only by the user, in the session that got it; never rerun the item on another model.
+  - Relayed Wishes (multi-session-delivery): a relayed wish never orders a retry on another model, and every time in a relayed line is copied from `date`.
+  - Dark Screen (investigate) and Desktop Processes (autonomous-run): a dark screen is a power-save state first; read the session leader's process tree and the output power state, and never restart or kill desktop, session or editor processes.
+  - Extra Slots (multi-session-delivery, quality-gate): no extra gate or test slot from load readings alone; cap each gate's workers and measure a full gate at that cap first.
+  - Clock Hours (usage-stats): effort figures count clock hours plus the average number of parallel sessions, never the sum of session times.
+  - E2E Backend (test-strategy, smoke-test): an e2e or smoke environment follows the release staging serves, keeps the last verified release as fallback, and names the release and commit it ran on.
+  - Owned Worktrees (parallel-sessions, devops-ci): a clean-up never removes a worktree another job owns, and a scheduled job re-creates a missing worktree.
+  - Scheduled Tests Early (multi-session-delivery, autonomous-run): run scheduled suites early on an idle machine, then read and rerun every red before the workday.
+  - Forge 404 (devops-ci): a branch the forge cannot find is reported as `gone on the forge`, other read errors as `READ FAILED` with the status code.
+- `tests/test_no_private_names.py`: no tracked file (name or text) holds a private project, company, provider or person name; the names are kept as sha256 hashes, so the test names none.
+
+### Changed
+
+- The ui-ux-audit, data-privacy, frontend-audit, perf-audit and python-audit skills report only the output they define, and a brief that hands one of these audits to a subagent asks for that output only. The legacy-analyst subagent reports its Answer Shape sections and no other text. A test pins a findings-only line in every review skill and in each reviewer prompt.
+- The refund-capture eval case is renamed `real-gateway-refund-capture`, without the name of the project it came from, and its provider is now a neutral payment gateway. Its recorded results in `docs/eval-results.json` and `docs/EVALS.md` were re-keyed to the new name, not re-run.
+
 ## [1.44.1] - 2026-12-03
 
 ### Added
@@ -612,6 +633,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.44.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/88
 [1.44.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/87
 [1.44.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/86
 [1.43.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/85
