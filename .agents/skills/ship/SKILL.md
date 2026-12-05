@@ -32,7 +32,8 @@ Done when the script exits `0` and prints the plan.
 ### Step 2: Verify
 1. Run the repository's local gate: the commands CI runs (`quality-gate` skill; read them from the workflow files, never guess).
 2. Keep the result lines (test counts, exit codes) for the pull request body.
-Done when every gate command exits `0` after the last edit.
+3. Runtime proof: when the change alters behaviour a user can reach (an app screen, an endpoint, a CLI command, a job), run it once the way a user would (start it, call the changed path, run the command) and keep the observable result (the response, the output line, the screenshot path) for the pull request body. When it cannot be run here (no runtime, a secret or service missing), write "not run" and why under what was not verified; tests passing is not runtime proof.
+Done when every gate command exits `0` after the last edit and the runtime proof is recorded or marked "not run" with its reason.
 
 ### Step 3: Commit by Explicit Path
 1. Review each path the plan lists; stage it by name (`git add -- <path>`). Never `git add -A` or `git add .`: a shared checkout holds other people's files.

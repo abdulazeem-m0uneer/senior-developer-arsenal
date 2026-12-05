@@ -4,6 +4,21 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.48.0] - 2026-12-05
+
+### Added
+
+- `ship`: a runtime proof in Verify. A change to behaviour a user can reach is run once the way a user would, and the observable result goes in the pull request, or "not run" with the reason; passing tests are not runtime proof.
+- `code-review`: a risk class (High, Standard, Low) from the files the change touches; the class sets the review depth (High adds the second opinion and, when large, `deep-review`) and is stated in the verdict.
+- `deep-review` Pass 8: reliability checks learned from real incidents: cold-start calls inside the caller's timeout (or kept warm), cheap refusals decided before slow calls, size caps or cleanup for caches, and liveness probes that never restart a service for one slow answer.
+- `arsenal doctor`: reports the strictness profile and warns about an unknown `ARSENAL_PROFILE`, which the hooks silently treat as standard.
+
+### Changed
+
+- ADR template: Status defaults to Proposed, author and deciders are named people, and a Reversibility field says whether the decision is a one-way or a two-way door.
+- The `evals` workflow installs a pinned Claude Code version (2.1.337), so eval runs compare within one version.
+- Docs: README (code-review, architecture-design-adr, deep-review, ship, doctor, read-only code-reviewer), docs/LEARNING.md (`lessons.py edit`), docs/TARGETS.md (profile warning), docs/EVALS.md (pinned version).
+
 ## [1.47.0] - 2026-12-05
 
 ### Added
@@ -691,6 +706,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.48.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/97
 [1.47.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/96
 [1.46.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/95
 [1.45.4]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/94

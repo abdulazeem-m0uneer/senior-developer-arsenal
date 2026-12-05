@@ -6,10 +6,11 @@ Use this template to document significant technical decisions. Store records in 
 
 # ADR-[NUMBER]: [Short Title of the Decision]
 
-- **Status**: [ Proposed | Accepted | Deprecated | Superseded by ADR-XXXX ]
-- **Date**: YYYY-MM-DD
-- **Author**: [Senior Software Engineer]
-- **Deciders**: [Engineering Team / Tech Lead]
+- **Status**: Proposed (then Accepted, Deprecated, or Superseded by ADR-XXXX; only the deciders change it)
+- **Date**: YYYY-MM-DD (the day it is written; `date +%F`)
+- **Author**: [the person who wrote it, by name or handle]
+- **Deciders**: [the people who accept it, by name or handle; an ADR nobody named can accept stays Proposed]
+- **Reversibility**: [two-way door: cheap to undo, decide fast | one-way door: costly to undo, decide slowly and say why]
 
 ---
 

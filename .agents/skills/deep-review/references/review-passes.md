@@ -61,6 +61,10 @@ One pass per dimension. Run each over the whole scope with only that dimension i
 - [ ] Timeouts, retries with backoff, and circuit breakers on every outbound call.
 - [ ] Feature flags default to the safe state and have a removal plan.
 - [ ] Observability: structured logs with correlation IDs, metrics on I/O boundaries, no sensitive data logged.
+- [ ] Reliability: a dependency's first call after an idle period (cold model, cold cache, scaled-to-zero service) fits inside the caller's timeout, or the dependency is kept warm; the timeout is measured cold, not only warm.
+- [ ] A cheap refusal (duplicate idempotency key, missing permission, invalid input) is decided before a slow or costly call, so a retry or a bad request never pays for the slow path.
+- [ ] Caches, build caches and temporary output have a size cap or a cleanup, so the disk cannot fill over days.
+- [ ] A liveness probe never restarts a service only because one answer was slow; slowness is a readiness or alert signal.
 
 ## Pass 9: Docs & Maintainability
 - [ ] Public behaviour, setup, and operational steps are documented where the project keeps such docs.

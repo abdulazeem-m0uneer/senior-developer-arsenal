@@ -38,6 +38,15 @@ Activate this skill when:
    The default branch is the one `origin/HEAD` points to, else `origin/main`, `origin/master`, `main`, `master` in that order. When `base` stays empty (no remote and no such branch), do not run the diff: ask the user for the base. To fix a missing `origin/HEAD` run `git remote set-head origin --auto`, or ask `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`. Only when that diff is empty and the tree is clean (HEAD is on the default branch) review the last commit: `git diff HEAD~1..HEAD`.
 2. Identify all modified architectural layers (Domain, Application Services, Repositories, API Endpoints, Migrations).
 3. Record the base and the commit hash under review (`git rev-parse HEAD`); the verdict applies to that commit plus the uncommitted changes listed in step 1, and to nothing later.
+4. Assign the change one risk class from the files it touches; the highest class present wins, and the class sets the depth:
+
+   | Risk class | The change touches | Depth |
+   | :--- | :--- | :--- |
+   | High | money, authentication or authorization, a data migration or deletion, concurrency, a public API contract, infrastructure or deploy settings | every checklist area, Step 4a second opinion, and `deep-review` when it is large |
+   | Standard | other production code | every checklist area that applies |
+   | Low | documentation, comments, tests only, or formatting | correctness of what changed and that nothing outside it moved |
+
+   State the class and the file that set it in the verdict; a Low change that turns out to touch production code is re-classed.
 
 ### Step 2: Multi-Dimensional Checklist Evaluation
 Evaluate changes against the [Senior Review Checklist](./references/review-checklist.md):

@@ -33,6 +33,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | Record | A verified mistake becomes one line: mistake, cause, rule, check. Secrets are refused; a near-duplicate counts as a repeat instead of a new line; writes are locked, so parallel sessions lose nothing. | `lessons.py add --tags T --mistake M --cause C --rule R --check K [--global]` |
 | Repeat | The same mistake again raises its hit count; an archived lesson returns to Active. | `lessons.py bump ID` |
+| Correct | Sharpen a vague rule or fix a field in place; the id, hit count and date are kept. | `lessons.py edit ID [--rule R] [--cause C] ...` |
 | Load | At session start, resume, clear and compact the hook prints the most relevant lessons as one-line rules. | `lessons.py active --hook` |
 | Look up | Rules only by default; the full lesson on demand. | `lessons.py search WORDS [--full]`, `lessons.py show ID` |
 | Promote | At three hits the lesson becomes a guard and stops being injected. If it recurs, the script prints `GUARD FAILED`. | `lessons.py promote ID [--as test \| --guard PATH]` |

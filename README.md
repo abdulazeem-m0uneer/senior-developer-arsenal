@@ -216,7 +216,7 @@ The arsenal is not listed in Orca's plugin directory yet: Orca's plugin manifest
 
 ### Installer behavior
 
-**Health check.** `arsenal doctor [--project PATH] [--fix]` (or `scripts/arsenal.ps1 doctor` on Windows) checks the Python version, the Claude Code plugin (installed, enabled, version against this checkout, older cached versions no install uses, hooks that parse and compile), every installer target that is only partly present, the lessons ledgers, and whether CodeGraph and Hindsight are configured. It prints the exact repair command for each problem. It changes nothing without `--fix`, and `--fix` only re-runs the installer for the targets with missing files. Older plugin versions are reported, never deleted.
+**Health check.** `arsenal doctor [--project PATH] [--fix]` (or `scripts/arsenal.ps1 doctor` on Windows) checks the Python version, the strictness profile (an unknown `ARSENAL_PROFILE` warns, since the hooks would treat it as standard), the Claude Code plugin (installed, enabled, version against this checkout, older cached versions no install uses, hooks that parse and compile), every installer target that is only partly present, the lessons ledgers, and whether CodeGraph and Hindsight are configured. It prints the exact repair command for each problem. It changes nothing without `--fix`, and `--fix` only re-runs the installer for the targets with missing files. Older plugin versions are reported, never deleted.
 
 **Update running sessions.** A Claude Code session fixes its plugin folder at start (`~/.claude/plugins/cache/senior-developer-arsenal/arsenal/<version>`) and runs every hook as a new process that reads files from it, so after a plugin update open sessions keep running the old hook code until restart. `arsenal repoint [--dry-run] [--undo]` (or `scripts/arsenal.ps1 repoint`) turns each older cached version folder into a relative symlink to the newest version an install references, so open sessions run the new hook code from their next hook call. It moves the old folder aside to `.<version>.repointed-<UTC stamp>` (kept; delete by hand when no session needs it), creates the link under a temporary name first so the version path is missing only for two adjacent renames, and rolls back on any failure. A version is skipped, never changed, when a script its `hooks.json` runs is missing in the newest version. `--dry-run` prints the plan; `--undo` restores the newest backup beside each linked version. Limits, printed on every run: open sessions keep the skill and agent lists and the hook event list they loaded at start (a new skill is not listed until restart, though its files are readable), tools a session already imported in process are not affected, and hook command-line arguments are not verified (only that each script an old `hooks.json` runs, and each skill and agent, exists in the newest version; a version that would lose one is skipped). A run first repairs what a killed run left behind (a version path missing, or a temporary `.<version>.link-*` link) by restoring the version from its newest backup; delete a version's backups together with the version when you remove it by hand. On Windows a symlink needs Developer Mode or administrator rights; without it nothing is changed and the version is reported as failed. Exit codes: 0 done or nothing to do, 1 a version skipped or failed, 2 no installed version found. `arsenal doctor` treats such a link as fine and suggests this command for older versions.
 
@@ -299,7 +299,7 @@ Five rules are always on (core, minimal-change, token-conservation, defensive-ep
 The arsenal includes 61 specialized skills conforming to the Agent Skills standard (agentskills.io), featuring isolated progressive disclosure references (`references/`), slash commands, and negative triggers:
 
 ### 1. code-review (/code-review)
-- **When to use**: Auditing pull requests, reviewing recent commits, inspecting staged diffs, or evaluating branch code quality.
+- **When to use**: Auditing pull requests, reviewing recent commits, inspecting staged diffs, or evaluating branch code quality. Each change gets a risk class (High, Standard, Low) from the files it touches, and the class sets the review depth.
 - **Includes**:
   - [review-checklist.md](.agents/skills/code-review/references/review-checklist.md): Exhaustive 20-point checklist covering SQLi, IDOR, N+1 queries, async safety, and test coverage.
   - [feedback-rubric.md](.agents/skills/code-review/references/feedback-rubric.md): Standardized review report template categorizing findings into [Blocker], [Performance], [Architecture], and [Suggestion].
@@ -325,7 +325,7 @@ The arsenal includes 61 specialized skills conforming to the Agent Skills standa
 ### 5. architecture-design-adr (/architecture-design-adr)
 - **When to use**: Authoring Architecture Decision Records (ADRs), designing subsystems, evaluating technology choices, or defining service boundaries.
 - **Includes**:
-  - [adr-template.md](.agents/skills/architecture-design-adr/references/adr-template.md): Production-ready ADR template with evaluation matrix and consequence tracking.
+  - [adr-template.md](.agents/skills/architecture-design-adr/references/adr-template.md): Production-ready ADR template with evaluation matrix and consequence tracking; new records default to Proposed, name their author and deciders, and state whether the decision is a one-way or two-way door.
 
 ### 6. csharp-dotnet-expert (/csharp-dotnet-expert)
 - **When to use**: Writing or optimizing C# (.NET 8/9), ASP.NET Core, EF Core, or Dapper code.
@@ -444,7 +444,7 @@ The arsenal includes 61 specialized skills conforming to the Agent Skills standa
 
 ### 28. deep-review (/deep-review)
 - **When to use**: Exhaustive, multi-pass, evidence-verified review of a whole change or subsystem, with a false-positive elimination pass and a re-review loop after fixes.
-- **Includes**: [review-passes.md](.agents/skills/deep-review/references/review-passes.md), [finding-verification.md](.agents/skills/deep-review/references/finding-verification.md).
+- **Includes**: [review-passes.md](.agents/skills/deep-review/references/review-passes.md) (nine passes; Pass 8 includes reliability: cold-start timeouts, cheap refusals before slow calls, cache size caps, probes that never restart on slowness), [finding-verification.md](.agents/skills/deep-review/references/finding-verification.md).
 
 ### 29. repo-scan (/repo-scan)
 - **When to use**: Onboarding the arsenal into a repository. Detects the stack and reports which skills, rules, and subagents apply, plus gaps.
@@ -575,7 +575,7 @@ The arsenal includes 61 specialized skills conforming to the Agent Skills standa
 - **Includes**: [usage_stats.py](.agents/skills/usage-stats/scripts/usage_stats.py) (`record` as the `SessionEnd` hook, `backfill`, `report --markdown | --json | --readme`, `diagnose --last | --session ID`: missed skills and operating-core gaps in one session; subagent transcripts credit their skills to the session; `ci --repo OWNER/NAME [--days N] [--json] [--max-runs N]`: one CI-cost line per day, red attempts (re-runs included) classified by `ci_learn.py`, wasted minutes per class, repeats without a guard), `diagnose.py`, `ci_cost.py`, `skill_triggers.py`.
 
 ### 61. ship (/ship)
-- **When to use**: A finished branch goes out: the repository's local gate, commits staged by explicit path, a push without force, the pull request opened or updated with the verification evidence, CI awaited with `ci-wait` and a fix loop of at most 3 real-fix rounds, then a hand-off; merging waits for the user's explicit approval. Babysits a pull request too: unresolved review threads and failed checks become one classified worklist (fix / question / out-of-scope), worked through the receiving-review protocol until green.
+- **When to use**: A finished branch goes out: the repository's local gate and a runtime proof (the changed behaviour run once the way a user would, or "not run" with the reason), commits staged by explicit path, a push without force, the pull request opened or updated with the verification evidence, CI awaited with `ci-wait` and a fix loop of at most 3 real-fix rounds, then a hand-off; merging waits for the user's explicit approval. Babysits a pull request too: unresolved review threads and failed checks become one classified worklist (fix / question / out-of-scope), worked through the receiving-review protocol until green.
 - **Includes**: bundled `scripts/ship_plan.py` (ordered plan, or every refusal: default branch, detached HEAD, no remote, conflicts, secret-looking files), `scripts/pr_feedback.py` (read-only feedback worklist), `scripts/ghcli.py` (bounded gh calls).
 
 ---
@@ -586,7 +586,7 @@ The arsenal defines 18 specialized subagent profiles in `.agents/subagents/subag
 
 | Subagent Name | Role | Focus Area & Capabilities |
 | :--- | :--- | :--- |
-| **`code-reviewer`** | Senior Staff Code Reviewer | Multi-pass reviews focusing on security, performance, correctness, and architecture. |
+| **`code-reviewer`** | Senior Staff Code Reviewer | Multi-pass reviews focusing on security, performance, correctness, and architecture. Read-only: it reports findings and never edits. |
 | **`code-explorer`** | Read-Only Repository Explorer | Cheap (`haiku`-tier) localization: where does X live, as `path:line` citations only; its reads never enter the caller's context. |
 | **`epistemic-debugger`** | Epistemic Debugger & Root Cause Specialist | Applied rationality, 5+ competing hypotheses, 5-Whys causal tree, Rule 0 failure stop. |
 | **`python-specialist`** | Principal Python Systems Engineer | Modern Python 3.11+, FastAPI, SQLAlchemy 2.0 async, Pydantic v2, and asyncio event loops. |
