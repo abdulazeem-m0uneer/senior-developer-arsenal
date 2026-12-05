@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.46.0] - 2026-12-05
+
+### Added
+
+- `scripts/eval_report.py`: every grader and outcome count in the eval table carries its 95% Wilson interval (for example `1/1 [20-100%]`), and the table says that two arms whose intervals overlap are not shown to differ. With one or two runs per arm the intervals are wide, which is the honest reading of today's results. `docs/EVALS.md` regenerated; `tests/test_eval_report.py` pins the interval against hand-worked values.
+
 ## [1.45.4] - 2026-12-05
 
 ### Fixed
@@ -679,6 +685,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.46.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/95
 [1.45.4]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/94
 [1.45.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/93
 [1.45.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/92

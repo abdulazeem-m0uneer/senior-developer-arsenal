@@ -12,10 +12,12 @@ Usage:
 cost, turns, duration, each grader's verdict, the outcome checks from eval_outcomes.py, and the token usage
 from the run's trace when the run was kept with `--keep-temp` (the harness JSON itself carries no token
 counts; without the trace they are recorded as null). Nothing here calls a model: recording and rendering
-are offline and deterministic. Time budget: under a second. Standard library only.
+are offline and deterministic. Every pass count is shown with its 95% Wilson interval: a few runs per
+arm cannot show a difference the interval does not exclude. Time budget: under a second. Standard library only.
 """
 import argparse
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -108,6 +110,29 @@ def with_entry(results, new):
     return {"runs": kept + [new]}
 
 
+Z = 1.96  # 95% two-sided
+INTERVAL_NOTE = ("A count in brackets is the 95% Wilson interval of its pass rate: with few runs it is wide, "
+                 "so two arms whose intervals overlap are not shown to differ.")
+
+
+def wilson(passed, total):
+    """(lower, upper) whole percent of the 95% Wilson score interval, lower floored and upper ceiled; None for 0 runs."""
+    if total <= 0:
+        return None
+    rate, z2 = passed / total, Z * Z
+    denominator = 1 + z2 / total
+    centre = (rate + z2 / (2 * total)) / denominator
+    half = Z * math.sqrt(rate * (1 - rate) / total + z2 / (4 * total * total)) / denominator
+    lower, upper = max(0.0, centre - half), min(1.0, centre + half)
+    return math.floor(round(lower * 100, 9)), math.ceil(round(upper * 100, 9))
+
+
+def count(passed, total):
+    """`passed/total [lower-upper%]`."""
+    bounds = wilson(passed, total)
+    return f"{passed}/{total}" + (f" [{bounds[0]}-{bounds[1]}%]" if bounds else "")
+
+
 def mean(values, digits):
     values = [value for value in values if value is not None]
     if not values:
@@ -124,13 +149,13 @@ def tally(runs, field, counts):
 def grader_count(name, verdicts):
     passed = sum(1 for verdict in verdicts if verdict["passed"])
     indicator = "" if all(verdict["scored"] for verdict in verdicts) else " (indicator, not scored)"
-    return f"`{name}` {passed}/{len(verdicts)}{indicator}"
+    return f"`{name}` {count(passed, len(verdicts))}{indicator}"
 
 
 def outcome_count(name, statuses):
     undecided = [status for status in statuses if status not in ("pass", "fail")]
     extra = f" ({len(undecided)} {undecided[0]})" if undecided else ""
-    return f"`{name}` {statuses.count('pass')}/{len(statuses)}{extra}"
+    return f"`{name}` {count(statuses.count('pass'), len(statuses))}{extra}"
 
 
 def tokens(runs, fields):
@@ -160,7 +185,7 @@ def render_entry(run):
         lines += ["", run["note"]]
     rows = [arm_row(case, arm_name, arms[arm]) for case, arms in run["cases"].items()
             for arm, arm_name in ARMS if arms.get(arm)]
-    return lines + ["", *table(rows)]
+    return lines + ["", INTERVAL_NOTE, "", *table(rows)]
 
 
 def render(results):
