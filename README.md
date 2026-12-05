@@ -208,6 +208,12 @@ cd senior-developer-arsenal
 
 Global and project paths for every agent are listed in [docs/TARGETS.md](docs/TARGETS.md).
 
+### Orca
+
+[Orca](https://github.com/stablyai/orca) runs a fleet of coding agents (Claude Code, Codex and others) with your own subscriptions. It starts those agents as they are, so the arsenal works inside Orca exactly as it does outside it: install the plugin into Claude Code, or run the installer for each other agent, and every agent Orca launches loads the skills, rules and hooks. Nothing in Orca needs to change.
+
+The arsenal is not listed in Orca's plugin directory yet: Orca's plugin manifest keeps `skills` reserved (it must stay empty until Orca defines a format for agent skills). The arsenal will be listed once that format ships; until then no `orca-plugin.json` is shipped here.
+
 ### Installer behavior
 
 **Health check.** `arsenal doctor [--project PATH] [--fix]` (or `scripts/arsenal.ps1 doctor` on Windows) checks the Python version, the Claude Code plugin (installed, enabled, version against this checkout, older cached versions no install uses, hooks that parse and compile), every installer target that is only partly present, the lessons ledgers, and whether CodeGraph and Hindsight are configured. It prints the exact repair command for each problem. It changes nothing without `--fix`, and `--fix` only re-runs the installer for the targets with missing files. Older plugin versions are reported, never deleted.
