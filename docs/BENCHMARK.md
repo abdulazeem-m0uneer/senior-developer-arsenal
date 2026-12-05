@@ -42,7 +42,7 @@ Not part of the totals above. Sizes in characters.
 | Content | Files | Min | Median | Max | Total | Total tokens (est.) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | SKILL.md (one per skill, loaded when the skill is invoked) | 61 | 2,696 | 6,102 | 21,446 | 379,709 | 94,927 |
-| Skill reference files (a skill reads the one it needs) | 134 | 719 | 4,815 | 74,666 | 709,144 | 177,286 |
+| Skill reference files (a skill reads the one it needs) | 134 | 719 | 4,815 | 76,464 | 710,942 | 177,736 |
 | Subagent prompts (loaded in the subagent's own context) | 18 | 919 | 1,820 | 4,009 | 33,320 | 8,330 |
 | Path-scoped rules (loaded when a matching file is read) | 8 | 2,727 | 3,464 | 7,749 | 31,639 | 7,910 |
 

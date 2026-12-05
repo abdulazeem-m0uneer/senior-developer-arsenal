@@ -535,6 +535,8 @@ def validate(entry, where):
                             "own)" + (f"; unknown keys {sorted(unknown)}" if unknown else ""))
     if "enabled" in entry and not isinstance(entry["enabled"], bool):
         raise RegistryError(f"{where}: enabled must be true or false")
+    if entry["rule"] != "slot-required" and guard_slot_required.SLOT_ONLY & set(entry):
+        raise RegistryError(f"{where}: wrappers, scripts, runners, cap and env are for the slot-required rule only")
     if entry["rule"] == "slot-required":  # its own keys
         if problem := guard_slot_required.entry_problem(entry):
             raise RegistryError(f"{where}: {problem}")

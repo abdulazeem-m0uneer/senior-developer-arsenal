@@ -10,6 +10,7 @@ here-document.
 Not covered: a redirection before the word read, on a loop's `done` or by exec, $( ) inside double quotes, a device
 name in a variable, a script file, a line over MAX_CHARS. Standard library only, string work only.
 """
+import posixpath
 import re
 
 import guard_destructive as shell
@@ -54,12 +55,13 @@ def spins(args):
         else:
             opts_open = False
     timed = "t" in options and not ZERO.fullmatch(options["t"])
-    return timed and "u" not in options and source in DEVICES
+    device = posixpath.normpath(source).replace("//", "/", 1) if source else None  # //dev/zero, /dev/./zero
+    return timed and "u" not in options and device in DEVICES
 
 
 def problem(command, entry, commands):
     """The refusal text when a command of the line waits with read on a device, else None. commands: guard_lessons.commands."""
     command = shell.split_heredocs(command)[0]
-    if len(command) > MAX_CHARS or not re.search(r"\bread\b.*-\w*t", command, re.S) or not any(d in command for d in DEVICES):
+    if len(command) > MAX_CHARS or "/dev/" not in command.replace("//", "/") or not re.search(r"\bread\b.*-\w*t", command, re.S):
         return None
     return REASON if any(cmd.word == "read" and spins(cmd.args) for cmd in commands(command)) else None

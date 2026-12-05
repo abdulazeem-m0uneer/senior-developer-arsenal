@@ -5,10 +5,13 @@ Usage: text = guard_slot_required.problem(command, entry, cwd)  # None, or the r
        text = guard_slot_required.entry_problem(entry)         # None, or what is wrong with a registry entry
 Machines that run many agents queue heavy runs through one wrapper (a slot) so they do not starve each other. The entry
 names it: "wrappers" (program names), and what counts as a run: "scripts" (package script names; "name:*" also takes
-name:anything), "runners" (script paths such as tools/e2e/run.mjs). Without "wrappers" the rule never fires.
+name:anything), "runners" (script paths such as tools/e2e/run.mjs). "wrappers" is required (an entry without it is
+reported and skipped); "wrappers", "scripts", "runners", "cap" and "env" belong to this rule only.
 A run is vitest (alone it watches; `list` and --help, -h, --version, -v are not runs), jest, `playwright test`,
 turbo run/turbo with a task named in "scripts", `pnpm|npm|yarn|bun [options] [run] <script>` with such a script, or a
-"runners" script run by node, bun, tsx, sh or directly; also through npx, pnpm exec/dlx, yarn, bunx and node PATH/vitest.mjs.
+"runners" script run by node, bun, tsx, sh or directly; also through npx, pnpm exec/dlx, yarn, bunx, corepack,
+`fnm exec`, `mise exec` and node PATH/vitest.mjs; `npm t` and `npm tst` are npm test. A package script with --help or -h
+last only prints and passes.
 Only the program of a simple command is judged, so quotes, here-documents, commit messages, grep and echo pass; sh -c,
 eval, env, timeout, nice, nohup, $( ) and <( ) are looked into.
 It passes when: the same simple command runs it behind a wrapper (anything behind the wrapper, a `bash -c` script
@@ -37,7 +40,8 @@ BASE = r"[A-Za-z0-9_.+-]{1,64}"
 ITEM = {"wrappers": BASE, "cap": BASE, "env": r"[A-Za-z_][A-Za-z0-9_]{0,63}",
         "scripts": r"[\w.@/+-]{1,64}(?::[\w.@/+-]{1,64})*(?::\*)?", "runners": r"[\w.@/+-]{1,200}",
         "paths": r"/[^\s\x00-\x1f\x7f]{0,200}", "scratch": r"/[^\s\x00-\x1f\x7f]{0,200}"}
-ENTRY_KEYS = frozenset(ITEM) | {"rule", "lesson", "reason", "enabled", "min_version", "hint"}
+SLOT_ENTRY_KEYS = frozenset(ITEM) | {"rule", "lesson", "reason", "enabled", "min_version", "hint"}
+SLOT_ONLY = frozenset(("wrappers", "scripts", "runners", "cap", "env"))  # keys no other rule takes
 EXTRA_WRAPPERS = frozenset(outer.WRAPPERS) - frozenset(shell.WRAPPERS)  # setsid, taskset, chrt, watch: skip their options
 NO_RUN = frozenset(("--help", "-h", "--version", "-v"))
 TOOLS = {"vitest": "vitest", "vitest.mjs": "vitest", "jest": "jest", "jest.js": "jest", "playwright": "playwright",
@@ -57,6 +61,8 @@ NODE_VALUES = frozenset(("-r", "--require", "--import", "--loader", "--experimen
 NODE_NO_SCRIPT = frozenset(("-e", "-p", "-c", "--eval", "--print", "--check"))
 INTERPRETERS = frozenset(("node", "tsx")) | shell.SHELLS
 EXEC_WORDS = frozenset(("exec", "dlx", "x"))
+NPM_TEST = frozenset(("t", "tst", "test"))  # npm test and its aliases
+VERSION_MANAGERS = frozenset(("fnm", "mise"))  # `fnm exec [options] CMD`, `mise exec [tools] -- CMD`
 CAP_SIZE = re.compile(r"[\d.]+[A-Za-z%]*")
 CAP_VALUES = frozenset(("-t", "--testNamePattern", "--reporter", "--config", "--root"))
 CAP_FLAGS = frozenset(("--no-coverage", "--coverage=false", "--passWithNoTests"))
@@ -68,9 +74,11 @@ Found = namedtuple("Found", "dirs files", defaults=((), ()))
 
 def entry_problem(entry):
     """What is wrong with a slot-required registry entry (the text names the key), else None."""
-    unknown = sorted(set(entry) - ENTRY_KEYS)
+    unknown = sorted(set(entry) - SLOT_ENTRY_KEYS)
     if unknown:
         return f"unknown keys {unknown} for slot-required"
+    if not entry.get("wrappers"):
+        return "wrappers is required for slot-required: without a slot wrapper the rule never fires"
     for key, pattern in ITEM.items():
         value = entry.get(key, [])
         if not (isinstance(value, list) and len(value) <= MAX_ITEMS
@@ -315,6 +323,12 @@ class Walker:
         name, tool = base(word), tool_of(word)
         if tool:
             return self.judge_tool(tool, args)
+        if name == "corepack" and args and depth <= MAX_DEPTH:  # corepack pnpm test
+            return self.classify(args[0], args[1:], depth + 1)
+        if name in VERSION_MANAGERS and args[:1] == ["exec"] and depth <= MAX_DEPTH:
+            rest = args[1:]
+            rest = rest[rest.index("--") + 1:] if "--" in rest else [word for word in rest if not word.startswith("-")]
+            return self.classify(rest[0], rest[1:], depth + 1) if rest else None
         if name in ("npx", "bunx", "pnpx") and depth <= MAX_DEPTH:
             dirs = []
             first, index = operand(args, 0, NPX_VALUES, dirs)
@@ -336,6 +350,10 @@ class Walker:
         else:
             if first in ("run", "run-script"):
                 first, index = operand(args, index, takes, dirs)
+            elif name == "npm" and first in NPM_TEST:
+                first = "test"
+            if first and args[-1:] and args[-1] in ("--help", "-h") and not tool_of(first):
+                return None  # a package script's help only prints
             elif name == "yarn" and first == "workspace":
                 _, index = operand(args, index, takes, dirs)
                 first, index = operand(args, index, takes, dirs)
@@ -406,7 +424,8 @@ def problem(command, entry, cwd):
         command = shell.split_heredocs(command)[0]
         keys = {"vitest", "jest", "playwright", "turbo"} | {s.partition(":")[0] for s in entry.get("scripts") or ()}
         keys |= {base(path) for path in entry.get("runners") or ()}
-        if len(command) > MAX_CHARS or not any(key in command for key in keys):
+        npm_alias = "test" in keys and re.search(r"\bnpm\b.*\bts?t?\b", command, re.S)  # npm t, npm tst
+        if len(command) > MAX_CHARS or not (npm_alias or any(key in command for key in keys)):
             return None
         walker = Walker(entry, cwd)
         walker.script(command, 0)

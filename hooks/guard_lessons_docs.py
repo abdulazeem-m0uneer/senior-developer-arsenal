@@ -175,7 +175,8 @@ RULES = r"""Built-in rules:
                      "scripts" ("name:*" adds name:anything), a "runners" script) outside the slot wrapper named in
                      "wrappers". Passes behind a wrapper (all that it runs), with an "env" variable set in the hook's own
                      environment, as exactly one test file behind a "cap" program, in a "scratch" folder, or outside
-                     "paths". Only the program of a simple command is judged. See guard_slot_required.py.
+                     "paths". Also through corepack, fnm exec and mise exec; npm t and tst are npm test. Only the program of a simple
+                     command is judged. See guard_slot_required.py.
   read-spin          off until a registry entry names it (give it "min_version": "1.45.0"). Bash: the read builtin with a
                      timeout (-t) whose standard input is /dev/zero, /dev/full, /dev/null, /dev/random or /dev/urandom:
                      it burns a core until the timeout, or returns at once and the loop spins. -t 0, -u N, files, FIFOs
