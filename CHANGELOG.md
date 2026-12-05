@@ -4,6 +4,16 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.44.3] - 2026-12-05
+
+### Added
+
+- `desktop-kill` rule (`hooks/guard_desktop_kill.py`, opt-in): refuses a Bash command that kills or restarts a desktop, session or editor process: `kill`, `pkill`, `killall` (and `pgrep` or `pidof` fed into `kill` or `xargs kill`) aimed by name at a compositor, shell, session or login manager or editor (VS Code's helpers and profile path too), `systemctl restart|stop|kill` of such a unit or a `user@`, `getty@` or `graphical` unit, and `loginctl terminate-session|kill-session|terminate-user|kill-user`, also behind `sudo`, `env`, `setsid`, `busybox`, `nice`, `timeout` and in `sh -c`, and `pgrep` through `head` or `grep` into `xargs kill`. A numeric pid, a pid file, signal 0, other programs, `pgrep` alone and quoted text pass.
+
+### Changed
+
+- `hooks/guard_pipe_exit.py`: the pipe-exit rule moved out of `guard_lessons.py` unchanged, keeping it under the 1000-line cap.
+
 ## [1.44.2] - 2026-12-03
 
 ### Added
@@ -633,6 +643,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.44.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/89
 [1.44.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/88
 [1.44.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/87
 [1.44.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/86

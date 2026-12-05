@@ -98,6 +98,7 @@ antigravity	global	file	guard_calendar.py	hooks/guard_calendar.py	.gemini/config
 antigravity	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.gemini/config/arsenal-hooks/guard_ci_rerun.py	-
 antigravity	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.gemini/config/arsenal-hooks/guard_commit_push.py	-
 antigravity	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.gemini/config/arsenal-hooks/guard_container_limits.py	-
+antigravity	global	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.gemini/config/arsenal-hooks/guard_desktop_kill.py	-
 antigravity	global	file	guard_destructive.py	hooks/guard_destructive.py	.gemini/config/arsenal-hooks/guard_destructive.py	-
 antigravity	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.gemini/config/arsenal-hooks/guard_dry_run_chain.py	-
 antigravity	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.gemini/config/arsenal-hooks/guard_durable_path.py	-
@@ -109,6 +110,7 @@ antigravity	global	file	guard_live_script.py	hooks/guard_live_script.py	.gemini/
 antigravity	global	file	guard_models.py	hooks/guard_models.py	.gemini/config/arsenal-hooks/guard_models.py	-
 antigravity	global	file	guard_oom.py	hooks/guard_oom.py	.gemini/config/arsenal-hooks/guard_oom.py	-
 antigravity	global	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.gemini/config/arsenal-hooks/guard_outer_timeout.py	-
+antigravity	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.gemini/config/arsenal-hooks/guard_pipe_exit.py	-
 antigravity	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.gemini/config/arsenal-hooks/guard_reasoning_request.py	-
 antigravity	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.gemini/config/arsenal-hooks/guard_replace_dollar.py	-
 antigravity	global	file	guard_scope.py	hooks/guard_scope.py	.gemini/config/arsenal-hooks/guard_scope.py	-
@@ -231,6 +233,7 @@ antigravity	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsen
 antigravity	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 antigravity	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 antigravity	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+antigravity	project	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 antigravity	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 antigravity	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 antigravity	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -242,6 +245,7 @@ antigravity	project	file	guard_live_script.py	hooks/guard_live_script.py	.agents
 antigravity	project	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 antigravity	project	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 antigravity	project	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+antigravity	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 antigravity	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 antigravity	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 antigravity	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -348,6 +352,7 @@ gemini	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hoo
 gemini	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 gemini	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 gemini	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+gemini	global	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 gemini	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 gemini	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 gemini	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -359,6 +364,7 @@ gemini	global	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arsen
 gemini	global	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 gemini	global	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 gemini	global	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+gemini	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 gemini	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 gemini	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 gemini	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -467,6 +473,7 @@ gemini	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-ho
 gemini	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 gemini	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 gemini	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+gemini	project	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 gemini	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 gemini	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 gemini	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -478,6 +485,7 @@ gemini	project	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arse
 gemini	project	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 gemini	project	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 gemini	project	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+gemini	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 gemini	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 gemini	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 gemini	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -632,6 +640,7 @@ codex	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hook
 codex	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 codex	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 codex	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+codex	global	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 codex	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 codex	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 codex	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -643,6 +652,7 @@ codex	global	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arsena
 codex	global	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 codex	global	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 codex	global	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+codex	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 codex	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 codex	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 codex	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -763,6 +773,7 @@ codex	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hoo
 codex	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 codex	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 codex	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+codex	project	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 codex	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 codex	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 codex	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -774,6 +785,7 @@ codex	project	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arsen
 codex	project	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 codex	project	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 codex	project	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+codex	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 codex	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 codex	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 codex	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -1070,6 +1082,7 @@ cursor	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-hoo
 cursor	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 cursor	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 cursor	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+cursor	global	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 cursor	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 cursor	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 cursor	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -1081,6 +1094,7 @@ cursor	global	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arsen
 cursor	global	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 cursor	global	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 cursor	global	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+cursor	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 cursor	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 cursor	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 cursor	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -1201,6 +1215,7 @@ cursor	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-ho
 cursor	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 cursor	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 cursor	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+cursor	project	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 cursor	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 cursor	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 cursor	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -1212,6 +1227,7 @@ cursor	project	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arse
 cursor	project	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 cursor	project	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 cursor	project	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+cursor	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 cursor	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 cursor	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 cursor	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -1458,6 +1474,7 @@ copilot	global	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-ho
 copilot	global	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 copilot	global	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 copilot	global	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+copilot	global	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 copilot	global	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 copilot	global	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 copilot	global	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -1469,6 +1486,7 @@ copilot	global	file	guard_live_script.py	hooks/guard_live_script.py	.agents/arse
 copilot	global	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 copilot	global	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 copilot	global	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+copilot	global	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 copilot	global	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 copilot	global	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 copilot	global	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
@@ -1589,6 +1607,7 @@ copilot	project	file	guard_calendar.py	hooks/guard_calendar.py	.agents/arsenal-h
 copilot	project	file	guard_ci_rerun.py	hooks/guard_ci_rerun.py	.agents/arsenal-hooks/guard_ci_rerun.py	-
 copilot	project	file	guard_commit_push.py	hooks/guard_commit_push.py	.agents/arsenal-hooks/guard_commit_push.py	-
 copilot	project	file	guard_container_limits.py	hooks/guard_container_limits.py	.agents/arsenal-hooks/guard_container_limits.py	-
+copilot	project	file	guard_desktop_kill.py	hooks/guard_desktop_kill.py	.agents/arsenal-hooks/guard_desktop_kill.py	-
 copilot	project	file	guard_destructive.py	hooks/guard_destructive.py	.agents/arsenal-hooks/guard_destructive.py	-
 copilot	project	file	guard_dry_run_chain.py	hooks/guard_dry_run_chain.py	.agents/arsenal-hooks/guard_dry_run_chain.py	-
 copilot	project	file	guard_durable_path.py	hooks/guard_durable_path.py	.agents/arsenal-hooks/guard_durable_path.py	-
@@ -1600,6 +1619,7 @@ copilot	project	file	guard_live_script.py	hooks/guard_live_script.py	.agents/ars
 copilot	project	file	guard_models.py	hooks/guard_models.py	.agents/arsenal-hooks/guard_models.py	-
 copilot	project	file	guard_oom.py	hooks/guard_oom.py	.agents/arsenal-hooks/guard_oom.py	-
 copilot	project	file	guard_outer_timeout.py	hooks/guard_outer_timeout.py	.agents/arsenal-hooks/guard_outer_timeout.py	-
+copilot	project	file	guard_pipe_exit.py	hooks/guard_pipe_exit.py	.agents/arsenal-hooks/guard_pipe_exit.py	-
 copilot	project	file	guard_reasoning_request.py	hooks/guard_reasoning_request.py	.agents/arsenal-hooks/guard_reasoning_request.py	-
 copilot	project	file	guard_replace_dollar.py	hooks/guard_replace_dollar.py	.agents/arsenal-hooks/guard_replace_dollar.py	-
 copilot	project	file	guard_scope.py	hooks/guard_scope.py	.agents/arsenal-hooks/guard_scope.py	-
