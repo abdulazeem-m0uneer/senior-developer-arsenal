@@ -148,10 +148,21 @@ class RenderTest(ReportCase):
         self.assertIn("Claude Code 2.1.321, arsenal 1.3.1, model `haiku`, judge `haiku`, 2 run(s) per arm, "
                       "total cost 0.0700 USD.", lines)
         self.assertIn("A note.", lines)
-        self.assertIn("| `task-bugfix` | with plugin | 2 | 0.75 | `any-skill-fired` 1/2 (indicator, not scored)<br>"
-                      "`fix-correct` 1/2 | `acceptance` 1/2 (1 inconclusive) | 0.0300 | 3,010 | 400 | 12.0 |", lines)
-        self.assertIn("| `task-bugfix` | without plugin | 1 | 1.00 | `fix-correct` 1/1 | `acceptance` 0/1 | 0.0100 | "
-                      "not recorded | not recorded | 6.0 |", lines)
+        self.assertIn("| `task-bugfix` | with plugin | 2 | 0.75 | `any-skill-fired` 1/2 [9-91%] (indicator, not scored)<br>"
+                      "`fix-correct` 1/2 [9-91%] | `acceptance` 1/2 [9-91%] (1 inconclusive) | 0.0300 | 3,010 | 400 | "
+                      "12.0 |", lines)
+        self.assertIn("| `task-bugfix` | without plugin | 1 | 1.00 | `fix-correct` 1/1 [20-100%] | `acceptance` 0/1 [0-80%] | "
+                      "0.0100 | not recorded | not recorded | 6.0 |", lines)
+        self.assertIn("A count in brackets is the 95% Wilson interval of its pass rate: with few runs it is wide, "
+                      "so two arms whose intervals overlap are not shown to differ.", lines)
+
+    def test_the_wilson_interval_matches_hand_worked_values(self):
+        # z = 1.96; lower bound floored, upper bound ceiled, in whole percent
+        for passed, total, expected in ((2, 2, (34, 100)), (0, 2, (0, 66)), (1, 2, (9, 91)), (1, 1, (20, 100)),
+                                        (0, 1, (0, 80)), (5, 10, (23, 77)), (10, 10, (72, 100))):
+            with self.subTest(passed=passed, total=total):
+                self.assertEqual(eval_report.wilson(passed, total), expected)
+        self.assertIsNone(eval_report.wilson(0, 0))
 
     def test_cases_without_outcome_checks_say_so(self):
         self.assertIn("| none defined |", self.rendered())
