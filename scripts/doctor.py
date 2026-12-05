@@ -3,7 +3,7 @@
 
 Usage (also `arsenal doctor` / `arsenal.ps1 doctor`):
   doctor.py [--project PATH] [--fix]
-Checks: the Python version; the Claude Code plugin (installed, enabled, its cached version against this checkout's
+Checks: the Python version; the strictness profile (an unknown ARSENAL_PROFILE warns); the Claude Code plugin (installed, enabled, its cached version against this checkout's
 VERSION, older cached versions no install uses (a link to the version in use, made by `arsenal repoint`, is fine)); the plugin's and this checkout's hooks.json (parses, each script
 it runs exists and compiles); every installer target whose files are partly present globally, or in --project, read
 from dist/manifest.tsv; the global and project lessons ledgers; the lesson-guard registries, read by this hook and by
@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MIN_PYTHON = (3, 9)
+PROFILES = ("minimal", "standard", "strict")  # hooks/guard.py PROFILES; an unknown value counts as standard
 PLUGIN = "arsenal@senior-developer-arsenal"
 MCP_PLUGINS = {"codegraph": "arsenal-codegraph@senior-developer-arsenal",
                "hindsight": "arsenal-hindsight@senior-developer-arsenal"}
@@ -77,6 +78,19 @@ def check_python(report):
         report.ok(f"python {shown}")
     else:
         report.fail(f"python {shown} is older than {'.'.join(map(str, MIN_PYTHON))}", "install Python 3.9 or newer")
+
+
+def check_profile(report):
+    """The hooks' strictness profile: a misspelt ARSENAL_PROFILE silently counts as standard, so it is reported."""
+    raw = os.environ.get("ARSENAL_PROFILE", "")
+    value = raw.strip().lower()
+    if not value:
+        report.ok("strictness profile: standard (ARSENAL_PROFILE unset)")
+    elif value in PROFILES:
+        report.ok(f"strictness profile: {value}")
+    else:
+        report.warn(f"ARSENAL_PROFILE={raw!r} is not a known profile; the hooks treat it as standard",
+                    "set ARSENAL_PROFILE to minimal, standard or strict, or unset it")
 
 
 def check_hooks(report, root, label):
@@ -267,6 +281,7 @@ def check_registry(report, home, project):
 def diagnose(home, project):
     report = Report()
     check_python(report)
+    check_profile(report)
     try:
         expected = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     except OSError:

@@ -68,7 +68,7 @@ jobs:
       - name: Install Claude Code, the shell sandbox and pytest
         if: steps.key.outputs.present == 'true'
         run: |
-          npm install --global --silent @anthropic-ai/claude-code
+          npm install --global --silent @anthropic-ai/claude-code@2.1.337  # pinned: results compare only within one version
           sudo apt-get update --quiet
           sudo apt-get install --yes --quiet bubblewrap socat
           # The Bash grant runs inside an unprivileged user namespace, which Ubuntu runners restrict by default.
