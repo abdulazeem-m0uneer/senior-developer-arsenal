@@ -271,6 +271,15 @@ class RuleRepositoryTests(unittest.TestCase):
         self.assertLessEqual(build.MAX_SKILL_DESC_CHARS, 420)
         self.assertLessEqual(build.MAX_SKILL_DESC_TOTAL, 22500)
 
+    def test_agents_md_has_a_ratchet_below_the_codex_cap_and_the_build_enforces_it(self):
+        size = len((build.ROOT / "AGENTS.md").read_bytes())
+        self.assertLessEqual(build.MAX_AGENTS_MD_RATCHET, 12500)  # 11,525 bytes on 2026-12-05
+        self.assertLess(build.MAX_AGENTS_MD_RATCHET, build.MAX_AGENTS_MD_BYTES)
+        self.assertLessEqual(size, build.MAX_AGENTS_MD_RATCHET)
+        with mock.patch.object(build, "MAX_AGENTS_MD_RATCHET", size - 1):
+            with self.assertRaisesRegex(build.SourceError, "AGENTS.md: .* ratchet"):
+                build.load_sources()
+
 
 class McpMergeTests(unittest.TestCase):
     def setUp(self):
