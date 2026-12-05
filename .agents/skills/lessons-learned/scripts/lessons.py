@@ -6,6 +6,7 @@ Usage:
   lessons.py active [--hook]         # Active lessons, project then global; --hook emits SessionStart hook JSON
   lessons.py search WORD [WORD...] [--full]  # lessons (Active + Archive, project + global) containing every word
   lessons.py show ID                 # one lesson in full (mistake, cause, rule, check); listings print rules only
+  lessons.py edit ID [--tags T] [--mistake M] [--cause C] [--rule R] [--check K]  # correct it; id and hits kept
   lessons.py bump ID                 # the mistake happened again (an archived lesson returns to Active)
   lessons.py archive ID              # retire a lesson
   lessons.py promote ID              # write a rule stub under <ledger dir>/rules/, mark promoted, stop injecting
@@ -69,7 +70,7 @@ TAGS_MAX = 60
 SEARCH_MAX = 10
 HOOK_MAX = 2000   # characters of additionalContext (host cap 10,000); brief lines fit about ten lessons
 SCRIPT_PATH_BUDGET = 160  # the header's script path, counted at this length whatever its real one (plugin: ~120)
-MUTATING = ("add", "bump", "archive", "promote", "globalize", "exempt")
+MUTATING = ("add", "edit", "bump", "archive", "promote", "globalize", "exempt")
 LINE_RE = re.compile(
     r"^- ([LG]\d{3,}) \[([^\]]*)\] hits:(\d+) \| (\d{4}-\d{2}-\d{2}) \| Mistake: (.*?) \| Cause: (.*?) "
     r"\| Rule: (.*?) \| Check: (.*?)(?: \| Promoted: (.*))?$")
@@ -451,6 +452,34 @@ def cmd_search(ledger, args):
     return 0
 
 
+EDITABLE = ("tags", "mistake", "cause", "rule", "check")
+
+
+def cmd_edit(ledger, args):
+    """Correct a lesson in place: id, hits, date, section and promotion are kept."""
+    lesson = ledger.find(args.id)
+    given = {name: getattr(args, name) for name in EDITABLE if getattr(args, name) is not None}
+    if not given:
+        raise Refused("give at least one of --tags, --mistake, --cause, --rule, --check")
+    changes = {}
+    for name, value in given.items():
+        if name == "tags":
+            changes[name] = ",".join(t.strip().lower() for t in clean(value, TAGS_MAX).replace("]", "").split(",")
+                                     if t.strip())
+        else:
+            changes[name] = clean(value)
+            if not changes[name] and name != "check":
+                raise Refused(f"--{name} cannot be empty")
+    changes["check"] = changes.get("check") or ("none yet" if "check" in given else lesson["check"])
+    secret = find_secret(" ".join(changes.values()))
+    if secret:
+        raise Refused(f"looks like a secret ({secret}); lessons never store those")
+    lesson.update(changes)
+    ledger.save()
+    print(f"edited {lesson['id']}: {', '.join(given)}")
+    return 0
+
+
 def cmd_show(ledger, args):
     print(Ledger.render(ledger.find(args.id)))
     return 0
@@ -741,6 +770,10 @@ def build_parser():
     search.add_argument("words", nargs="+")
     search.add_argument("--full", action="store_true")
     sub.add_parser("show").add_argument("id")
+    edit = sub.add_parser("edit")
+    edit.add_argument("id")
+    for name in EDITABLE:
+        edit.add_argument(f"--{name}")
     promote = sub.add_parser("promote")
     promote.add_argument("--as", dest="kind", choices=("rule", "test"), default="rule")
     promote.add_argument("--guard")
@@ -771,14 +804,14 @@ def build_parser():
     for command in by_id:
         command.add_argument("id")
     check = sub.add_parser("check")
-    for command in [add, check, *by_id[:2], promote, exempt]:
+    for command in [add, edit, check, *by_id[:2], promote, exempt]:
         command.add_argument("--global", dest="shared", action="store_true")
     for command in (check, unguarded):
         command.add_argument("--min", type=int)
     return parser
 
 
-COMMANDS = {"add": cmd_add, "active": cmd_active, "search": cmd_search, "bump": cmd_bump, "archive": cmd_archive,
+COMMANDS = {"add": cmd_add, "edit": cmd_edit, "active": cmd_active, "search": cmd_search, "bump": cmd_bump, "archive": cmd_archive,
             "promote": cmd_promote, "globalize": cmd_globalize, "check": cmd_check, "show": cmd_show,
             "unguarded": cmd_unguarded, "cause": cmd_cause, "hits": cmd_hits, "retro": cmd_retro,
             "guards": cmd_guards, "exempt": cmd_exempt, "metrics": cmd_metrics}

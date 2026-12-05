@@ -49,7 +49,7 @@ Consult: [Lesson Format, Triggers & Promotion](./references/lesson-format-and-pr
 1. `python scripts/lessons.py add --tags node,sql --mistake "<what happened, observable>" --cause "<the false belief or skipped step>" --rule "<imperative that would have prevented it>" --check "<command or observation that detects it>"`
 2. The cause names the wrong assumption ("assumed the column was nullable"), never a character flaw ("was careless").
 3. The rule is an instruction for next time ("run the migration dry run before dropping a column"), under 200 characters.
-4. If the script reports a duplicate, the existing lesson's count went up; if that lesson was in Archive it is back in Active. Sharpen the existing rule if the new case shows it was too vague; do not add a near copy.
+4. If the script reports a duplicate, the existing lesson's count went up; if that lesson was in Archive it is back in Active. Sharpen the existing rule if the new case shows it was too vague (`python scripts/lessons.py edit <id> --rule "<sharper rule>"`, which keeps the id and the hit count; `--tags`, `--mistake`, `--cause` and `--check` work the same way); do not add a near copy.
 5. A lesson about a tool or a habit that holds in any repository (a git flag, a shell quoting trap, "read the file before editing it") goes to the global ledger: add `--global`, or move an existing one with `python scripts/lessons.py globalize <id>`. Anything that names this project's files, schema, services or conventions stays in the project ledger.
 
 ### Step 4: Promote Repeats
