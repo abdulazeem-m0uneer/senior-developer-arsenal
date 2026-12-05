@@ -4,6 +4,13 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.45.4] - 2026-12-05
+
+### Fixed
+
+- `scripts/token_benchmark.py` measures the SessionStart hooks with an empty home folder of its own, so a user's global lesson-guards registry or promoted rules no longer change `docs/BENCHMARK.md` from machine to machine. `tests/test_token_benchmark.py` pins it with a hostile home.
+- `tests/test_guard_oom.py` no longer reads the user's global lesson-guards registry (it failed on a machine whose registry had a skipped entry).
+
 ## [1.45.3] - 2026-12-05
 
 ### Added
@@ -672,6 +679,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.45.4]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/94
 [1.45.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/93
 [1.45.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/92
 [1.45.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/91
