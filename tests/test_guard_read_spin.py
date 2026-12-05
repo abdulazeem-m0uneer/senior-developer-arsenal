@@ -16,6 +16,9 @@ import guard_read_spin  # noqa: E402
 ENTRY = {"rule": "read-spin", "lesson": "G123", "min_version": "1.45.0"}
 
 REFUSED = r"""read -t 5 </dev/zero
+read -t 5 </dev//zero
+read -t 5 </dev/./zero
+read -t 5 <//dev/zero
 read -t 5 < /dev/zero
 read -t5 </dev/zero
 read -rt 5 </dev/zero

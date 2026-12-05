@@ -409,11 +409,30 @@ class SlotRequiredTests(unittest.TestCase):
         self.assertIsNotNone(self.judge(f"cap-run 3G -- vitest run {self.dir}/a.test.ts"))
         self.assertIsNone(self.judge(f"cap-run 3G -- vitest run {self.dir}/b.test.ts"))
 
-    def test_no_wrappers_no_rule(self):
+    def test_no_wrappers_no_rule_and_the_entry_is_reported(self):
         for entry in ({k: v for k, v in ENTRY.items() if k != "wrappers"}, dict(ENTRY, wrappers=[])):
             self.registry(entry)
             self.assertIsNone(self.judge("vitest run"))
-            self.assertEqual(guard_lessons.registry_problems(CWD), [])
+            self.assertTrue([p for p in guard_lessons.registry_problems(CWD) if "wrappers" in p])
+
+    def test_the_slot_keys_belong_to_slot_required_only(self):
+        for entry in ({"rule": "idle-tail", "lesson": "G123", "wrappers": ["w"]},
+                      {"rule": "read-spin", "lesson": "G123", "env": ["X"]},
+                      {"rule": "read-spin", "lesson": "G123", "cap": ["x"]},
+                      {"rule": "idle-tail", "lesson": "G123", "scripts": ["test"]},
+                      {"rule": "idle-tail", "lesson": "G123", "runners": ["a.mjs"]}):
+            with self.subTest(entry=entry):
+                self.registry(entry)
+                self.assertTrue([p for p in guard_lessons.registry_problems(CWD) if "slot-required" in p])
+
+    def test_npm_test_aliases_launchers_and_help(self):
+        for command in ("npm t", "npm tst", "corepack pnpm test", "fnm exec pnpm test", "fnm exec --using=24 pnpm test",
+                        "mise exec -- pnpm test", "mise exec node@24 -- pnpm test"):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.judge(command))
+        for command in ("pnpm test --help", "npm test -h", "fnm list", "mise ls", "corepack enable"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.judge(command))
 
     def test_without_scripts_runners_or_paths_only_the_test_tools_count(self):
         self.registry({"rule": "slot-required", "wrappers": ["run-in-slot"]})
