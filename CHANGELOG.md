@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.45.3] - 2026-12-05
+
+### Added
+
+- `scripts/build.py`: an AGENTS.md ratchet of 12,000 bytes (11,525 today), below the 32 KiB Codex cap. AGENTS.md loads in every session of every agent, so growing it is now a deliberate change to `MAX_AGENTS_MD_RATCHET`. `tests/test_scripts.py` pins the ratchet and that the build refuses a larger file.
+
 ## [1.45.2] - 2026-12-05
 
 ### Changed
@@ -666,6 +672,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.45.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/93
 [1.45.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/92
 [1.45.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/91
 [1.45.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/90
