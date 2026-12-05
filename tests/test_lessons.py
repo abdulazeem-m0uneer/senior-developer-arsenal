@@ -931,3 +931,44 @@ class ExitCodeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EditTests(LedgerCase):
+    def setUp(self):
+        super().setUp()
+        self.add("Dropped a column without a dry run")
+        self.run_cli("bump", "L001")
+
+    def test_edit_changes_only_the_given_fields_and_keeps_id_hits_and_date(self):
+        before = self.run_cli("show", "L001")[1]
+        code, out, _ = self.run_cli("edit", "L001", "--rule", "Run the migration dry run and read its plan first")
+        self.assertEqual((code, out.strip()), (0, "edited L001: rule"))
+        after = self.run_cli("show", "L001")[1]
+        self.assertIn("Run the migration dry run and read its plan first", after)
+        self.assertIn("Dropped a column without a dry run", after)
+        self.assertIn("hits:2 |", after)
+        self.assertEqual(before.split(" | Mistake")[0], after.split(" | Mistake")[0])  # id, tags, hits and date kept
+
+    def test_edit_tags_and_several_fields_at_once(self):
+        code, out, _ = self.run_cli("edit", "L001", "--tags", "SQL, Migrations", "--cause", "trusted the ORM",
+                                    "--check", "a CI step runs the dry run")
+        self.assertEqual((code, out.strip()), (0, "edited L001: tags, cause, check"))
+        shown = self.run_cli("show", "L001")[1]
+        for text in ("sql,migrations", "trusted the ORM", "a CI step runs the dry run"):
+            self.assertIn(text, shown)
+
+    def test_edit_refuses_nothing_to_change_an_empty_required_field_a_secret_and_an_unknown_id(self):
+        self.assertEqual(self.run_cli("edit", "L001")[0], 2)
+        self.assertEqual(self.run_cli("edit", "L001", "--rule", "   ")[0], 2)
+        code, _, err = self.run_cli("edit", "L001", "--cause", "token ghp_" + "a" * 36)
+        self.assertEqual(code, 2)
+        self.assertIn("secret", err)
+        self.assertNotIn("ghp_", Path(self.file).read_text(encoding="utf-8"))
+        self.assertEqual(self.run_cli("edit", "L999", "--rule", "x y z")[0], 2)
+
+    def test_edit_of_a_global_lesson_writes_the_global_ledger(self):
+        self.run_cli("add", "--global", "--tags", "git", "--mistake", "pushed without reading status",
+                     "--cause", "rushed", "--rule", "read git status before every push")
+        code, out, _ = self.run_cli("edit", "G001", "--rule", "read git status and git log -1 before a push")
+        self.assertEqual((code, out.strip()), (0, "edited G001: rule"))
+        self.assertIn("git log -1 before a push", self.shared.read_text(encoding="utf-8"))

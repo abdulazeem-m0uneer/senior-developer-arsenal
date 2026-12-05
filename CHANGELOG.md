@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.47.0] - 2026-12-05
+
+### Added
+
+- `lessons.py edit ID [--tags T] [--mistake M] [--cause C] [--rule R] [--check K]`: correct a lesson in place, keeping its id, hit count, date, section and promotion, under the ledger lock and with the same secret filter and field caps as `add`. Before, a wrong or vague lesson could only be archived and added again under a new id, losing its hit count. The lessons-learned skill points to it where it says to sharpen a rule; `tests/test_lessons.py` covers single and several fields, empty and secret values, an unknown id and a global lesson.
+
 ## [1.46.0] - 2026-12-05
 
 ### Added
@@ -685,6 +691,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.47.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/96
 [1.46.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/95
 [1.45.4]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/94
 [1.45.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/93
