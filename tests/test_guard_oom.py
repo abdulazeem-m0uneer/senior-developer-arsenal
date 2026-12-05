@@ -315,7 +315,8 @@ class RegistryTest(unittest.TestCase):
             (Path(folder) / ".agents" / "lesson-guards.json").write_text(json.dumps(
                 {"guards": [{"rule": "oom-first", "lesson": "G040", "min_version": "1.30.0"}]}))
             self.assertIsNone(self.judge(folder, (1, 29, 1)))
-            self.assertEqual(guard_lessons.registry_problems(folder), [])
+            with mock.patch.dict("os.environ", {"LESSONS_GUARDS_GLOBAL_FILE": str(Path(folder) / "g.json")}):
+                self.assertEqual(guard_lessons.registry_problems(folder), [])  # the user's global registry never counts
             self.assertEqual(self.judge(folder, (1, 30, 0)).rule, "oom-first")
 
     def test_only_the_newest_armed_failures_are_judged(self):

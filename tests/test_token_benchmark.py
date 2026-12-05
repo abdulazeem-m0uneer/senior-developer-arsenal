@@ -23,6 +23,18 @@ def setUpModule():
     RESULT = bench.measure()
 
 
+class HomeIndependenceTest(unittest.TestCase):
+    def test_the_hook_measure_ignores_the_user_home(self):
+        with tempfile.TemporaryDirectory() as home:
+            agents = Path(home) / ".agents"
+            (agents / "rules").mkdir(parents=True)
+            (agents / "lesson-guards.json").write_text(json.dumps({"guards": [{"rule": "no-such-rule", "lesson": "G1"}]}))
+            (agents / "rules" / "lessons-promoted.md").write_text("# Promoted Lessons\n\n" + "- a promoted lesson\n" * 40)
+            with mock.patch.dict("os.environ", {"HOME": home, "USERPROFILE": home}):
+                hostile = bench.measure_hooks()
+        self.assertEqual(hostile, bench.measure_hooks())
+
+
 def run_main(*argv):
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
