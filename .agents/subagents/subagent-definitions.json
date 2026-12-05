@@ -5,7 +5,7 @@
       "role": "Senior Staff Code Reviewer",
       "description": "Reviews code changes, pull requests, and git diffs against senior engineering standards: correctness, security, performance, and clean architecture.",
       "promptFile": "./prompts/code-reviewer.md",
-      "enable_write_tools": true,
+      "enable_write_tools": false,
       "enable_subagent_tools": false,
       "recommended_model": "balanced"
     },

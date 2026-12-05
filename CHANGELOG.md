@@ -4,6 +4,12 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.45.2] - 2026-12-05
+
+### Changed
+
+- The code-reviewer subagent is read-only, like the other reviewers (security-auditor, spec-reviewer, infra-reviewer, risk-manager): Claude Code refuses its Write, Edit and NotebookEdit, Cursor marks it readonly, OpenCode denies edits, Copilot gets read tools only and Codex runs it in a read-only sandbox. A reviewer reports findings; the author applies them. `tests/test_reviewers_read_only.py` pins it for every reviewer.
+
 ## [1.45.1] - 2026-12-05
 
 ### Added
@@ -660,6 +666,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.45.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/92
 [1.45.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/91
 [1.45.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/90
 [1.44.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/89
