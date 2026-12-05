@@ -4,6 +4,17 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.45.0] - 2026-12-05
+
+### Added
+
+- `slot-required` rule (`hooks/guard_slot_required.py`, opt-in): refuses a Bash command that starts a test or end-to-end run (vitest, jest, `playwright test`, turbo, a package script or a runner script named in the entry) outside a machine-wide slot wrapper. It passes behind the wrapper, with an `env` variable set in the hook's environment, for exactly one test file behind a `cap` program, in a `scratch` folder, or outside `paths`. Never fires without `wrappers` (#90).
+- `read-spin` rule (`hooks/guard_read_spin.py`, opt-in): refuses a Bash command that waits with `read -t N` on `/dev/zero`, `/dev/full`, `/dev/null`, `/dev/random` or `/dev/urandom`. The first two burn a core until the timeout; the others return at once, so the loop around them spins. `read -t 0`, `-u N`, a file, a FIFO and quoted text pass (#90).
+
+### Changed
+
+- Registry: `wrappers`, `scripts`, `runners`, `cap` and `env` are accepted on the `slot-required` rule only, and a `slot-required` entry without `wrappers` is reported and skipped instead of silently doing nothing.
+
 ## [1.44.3] - 2026-12-05
 
 ### Added
@@ -643,6 +654,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.45.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/90
 [1.44.3]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/89
 [1.44.2]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/88
 [1.44.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/87

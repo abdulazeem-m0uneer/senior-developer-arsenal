@@ -63,8 +63,10 @@ import guard_idle_tail
 import guard_live_script
 import guard_oom
 import guard_outer_timeout
+import guard_read_spin
 import guard_reasoning_request
 import guard_replace_dollar
+import guard_slot_required
 import guard_syntax
 import guard_timer
 import guard_tool_result_read
@@ -134,10 +136,11 @@ OOM_TIMEOUT = ('; or, if it ran out its timeout limit, confirm that with python3
 OPT_IN = frozenset(("rerun-after-red", "shell-syntax", "unseen-hash", "typed-sha", "oom-first", "timer-safety",
                     "live-script", "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read",
                     "reasoning-request", "unseen-time", "container-limits", "commit-then-push", "replace-dollar",
-                    "buffered-follow", "idle-tail", "desktop-kill"))
+                    "buffered-follow", "idle-tail", "desktop-kill", "slot-required",
+                    "read-spin"))
 ENTRY_KEYS = {"rule", "lesson", "reason", "enabled", "programs", "min_version", "workweek", "exceptions", "approvers",
               "shell", "window_mb", "allow", "guessed_times", "confirm", "hint", "no_queue_env", "paths", "scratch",
-              "compose_project"}
+              "compose_project", "wrappers", "scripts", "runners", "cap", "env"}
 TAKES_PROGRAMS = ("help-probe", "secret-in-message", "calendar", "unseen-hash", "unseen-time", "dry-run-chain",
                   "outer-timeout", "commit-then-push")
 CUSTOM_KEYS = {"lesson", "reason", "program", "subcommand", "args_any", "args_all", "args_none", "assignments_any",
@@ -448,7 +451,8 @@ OUTBOUND = ("calendar", "unseen-hash", "unseen-time")
 UNSEEN_RULES = ("unseen-hash", "unseen-time")  # the outbound rules that read the session transcript
 WHOLE_COMMAND = frozenset(("pipe-exit", "shell-syntax", "typed-sha", "oom-first", "timer-safety", "live-script",
                            "dry-run-chain", "outer-timeout", "wait-on-text", "durable-path", "tool-result-read", "container-limits",
-                           "reasoning-request", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail", "desktop-kill") + OUTBOUND)
+                           "reasoning-request", "commit-then-push", "replace-dollar", "buffered-follow", "idle-tail",
+                           "desktop-kill", "slot-required", "read-spin") + OUTBOUND)
 BUILT_IN.update(dict.fromkeys(WHOLE_COMMAND, lambda cmd, entry: False))  # judged by their own code: see judge, judge_outbound
 
 
@@ -531,6 +535,12 @@ def validate(entry, where):
                             "own)" + (f"; unknown keys {sorted(unknown)}" if unknown else ""))
     if "enabled" in entry and not isinstance(entry["enabled"], bool):
         raise RegistryError(f"{where}: enabled must be true or false")
+    if entry["rule"] != "slot-required" and guard_slot_required.SLOT_ONLY & set(entry):
+        raise RegistryError(f"{where}: wrappers, scripts, runners, cap and env are for the slot-required rule only")
+    if entry["rule"] == "slot-required":  # its own keys
+        if problem := guard_slot_required.entry_problem(entry):
+            raise RegistryError(f"{where}: {problem}")
+        return
     if "programs" in entry and (entry["rule"] not in TAKES_PROGRAMS or not text_list(entry["programs"])):
         raise RegistryError(f"{where}: programs is a list of names, for {', '.join(TAKES_PROGRAMS)} only")
     if "workweek" in entry:
@@ -856,15 +866,17 @@ def judge(command, cwd, session=None, is_check=None, transcript=None, agent_id=N
                                               cwd, agent_id)
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
-        if name == "buffered-follow":
-            problem = guard_buffered_follow.problem(command)
+        if name in ("buffered-follow", "slot-required"):
+            problem = (guard_buffered_follow.problem(command) if name == "buffered-follow"
+                       else guard_slot_required.problem(command, entry, cwd))
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
         if name in ("wait-on-text", "durable-path", "container-limits", "replace-dollar", "idle-tail",
-                    "desktop-kill"):
+                    "desktop-kill", "read-spin"):
             problem = {"wait-on-text": guard_wait_on_text, "durable-path": guard_durable_path,
                        "container-limits": guard_container_limits, "replace-dollar": guard_replace_dollar, "idle-tail": guard_idle_tail,
-                       "desktop-kill": guard_desktop_kill}[name].problem(command, entry, commands)
+                       "desktop-kill": guard_desktop_kill,
+                       "read-spin": guard_read_spin}[name].problem(command, entry, commands)
             if problem:
                 return Hit(entry.get("lesson"), name, entry.get("reason") or problem)
         if ((name == "pipe-exit" and pipe_exit(command, is_check))
