@@ -162,6 +162,14 @@ RULES = r"""Built-in rules:
                      option order, with --pid, behind timeout or setsid, in sh -c and in <( ). A real file, a
                      redirection to or from /dev/null and a container's own command pass. Not covered: script files and
                      here-documents. See guard_idle_tail.py.
+  desktop-kill       off until a registry entry names it (give it "min_version": "1.44.3"). Bash: kill, pkill, killall,
+                     or pgrep and pidof fed into kill or xargs kill, aimed by name (or a -f pattern that would match
+                     one) at a compositor or shell, a session or login manager or an editor (VS Code helpers and
+                     profile path too); systemctl restart, stop or kill of display-manager, such a unit, user@,
+                     getty@ or graphical units; loginctl terminate-session, kill-session, terminate-user, kill-user.
+                     Also behind sudo, env, setsid, busybox, nice, timeout and sh -c, and pgrep through head or grep
+                     into xargs kill. A numeric pid, a pid file, signal 0, other programs, pgrep alone and quoted
+                     text pass. A dark screen is a power-save state first. See guard_desktop_kill.py.
   durable-path       off until a registry entry names it (give it "min_version": "1.33.5"). Bash: work scheduled to run
                      later whose script is under /tmp/ or in a scratchpad (a path with /scratchpad/, or a glob of the
                      entry's "scratch" list): systemd-run with --on-calendar, --on-active, --on-boot, --on-startup,
@@ -249,6 +257,6 @@ to 40 characters; oom-first and commit-then-push read the session state file onc
 `systemd-analyze calendar` (2 s at most) only for a Write, Edit or MultiEdit of a .timer file holding OnCalendar=
 values, and reads the edited unit file (256 KB at most) only for an edit of a .timer or .service file; live-script
 reads /proc (at most 2000 of this user's pids, 50 ms) for a Write, Edit or MultiEdit of an existing file;
-dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail, tool-result-read and reasoning-request are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
+dry-run-chain, outer-timeout, wait-on-text, durable-path, container-limits, replace-dollar, buffered-follow, idle-tail, desktop-kill, tool-result-read and reasoning-request are string work only (buffered-follow adds a PATH lookup per stage that stdbuf or the awk in use decides, durable-path reads the edited
 unit, crontab or at file for an Edit, 256 KB at most).
 """
