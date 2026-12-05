@@ -58,6 +58,7 @@ MAX_SKILL_DESC_TOTAL = 9000  # ratchet: the listing loads every session; lower i
 # Rule bodies that load in every session on the most expensive target, whatever their trigger says.
 MAX_ALWAYS_ON_RULE_TOTAL = 17700  # ratchet: 17,457 today; a 2.5K rule must not slip in unnoticed
 MAX_AGENTS_MD_BYTES = 32 * 1024
+MAX_AGENTS_MD_RATCHET = 12000  # ratchet: 11,525 bytes on 2026-12-05; AGENTS.md loads in every session of every agent
 MAX_FILE_LINES = 1000
 # Hand-written sources held to the arsenal's own 1000-line file cap.
 LINE_CAPPED_PATHS = (".agents", "scripts", "tests", "install.sh", "install.ps1", "AGENTS.md", "README.md")
@@ -323,6 +324,9 @@ def load_sources():
     agents_md = ROOT / "AGENTS.md"
     if len(agents_md.read_bytes()) > MAX_AGENTS_MD_BYTES:
         raise SourceError(f"AGENTS.md: exceeds {MAX_AGENTS_MD_BYTES} bytes (Codex instruction cap)")
+    if len(agents_md.read_bytes()) > MAX_AGENTS_MD_RATCHET:
+        raise SourceError(f"AGENTS.md: exceeds the {MAX_AGENTS_MD_RATCHET}-byte ratchet (it loads in every session): "
+                          "shrink it, or raise MAX_AGENTS_MD_RATCHET in scripts/build.py on purpose")
     version = read(ROOT / "VERSION").strip()
     if not re.match(r"^\d+\.\d+\.\d+$", version):
         raise SourceError("VERSION: must be MAJOR.MINOR.PATCH")
