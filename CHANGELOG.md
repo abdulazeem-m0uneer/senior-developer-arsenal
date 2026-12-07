@@ -4,6 +4,13 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.49.0] - 2026-12-08
+
+### Added
+
+- `office` skill (`/arsenal:office`): a live, watch-only pixel-art office of a project's agents. The PM stands for every session on the repository; subagents sit at their desks while working and wander while free. Local loopback server, no dependencies.
+- Plugin hooks (`office_event.py`, async) on session, prompt, tool, permission and subagent events. They write nothing unless an office is open for the project, and never store prompts, command text, file contents or output.
+
 ## [1.48.0] - 2026-12-05
 
 ### Added
@@ -706,6 +713,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.49.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/98
 [1.48.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/97
 [1.47.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/96
 [1.46.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/95

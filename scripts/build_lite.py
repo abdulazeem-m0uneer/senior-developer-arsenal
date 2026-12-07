@@ -25,7 +25,7 @@ REPO_URL = "https://github.com/abdulazeem-m0uneer/senior-developer-arsenal"
 # Skills whose procedure is built around their bundled scripts or hooks; without them the skill does not work.
 EXCLUDED_SKILLS = {
     "agent-memory", "autonomous-run", "ci-wait", "lessons-learned", "multi-session-delivery",
-    "quality-gate", "repo-scan", "shared-infra-changes", "ship", "usage-stats",
+    "office", "quality-gate", "repo-scan", "shared-infra-changes", "ship", "usage-stats",
 }
 # Subagent frontmatter keys the directory accepted from an unverified organization (it refused omitClaudeMd).
 AGENT_KEYS = ("name", "description", "model", "effort", "tools", "disallowedTools")

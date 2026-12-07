@@ -924,7 +924,9 @@ class WiringTest(unittest.TestCase):
             self.assertLessEqual(found[0][1]["timeout"], 15)
 
     def test_subagent_stop_is_not_gated(self):
-        self.assertNotIn("SubagentStop", self.hooks)
+        # observers may listen, but only async hooks, which cannot hold a subagent back
+        handlers = [hook for group in self.hooks.get("SubagentStop", []) for hook in group["hooks"]]
+        self.assertTrue(all(hook.get("async") and "guard.py" not in hook["command"] for hook in handlers))
 
     def test_reason_points_at_the_shipped_lessons_script(self):
         self.assertTrue(guard.LESSONS.is_file())

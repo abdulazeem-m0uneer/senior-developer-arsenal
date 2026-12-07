@@ -23,7 +23,9 @@ VERSION_PATH = "dist/hooks/VERSION"  # beside the installed hooks, for min_versi
 HOOK_NAME = "senior-developer-arsenal"
 PORTED_EVENTS = ("SessionStart", "Stop")
 # snapshot.py show only re-injects what its PreCompact pair wrote, and compaction is not ported.
-UNPORTED_SCRIPTS = (".agents/skills/handoff/scripts/snapshot.py",)
+# office_event.py feeds a page built from subagent events that only the plugin host sends.
+UNPORTED_SCRIPTS = (".agents/skills/handoff/scripts/snapshot.py",
+                    ".agents/skills/office/scripts/office_event.py")
 STEP_RE = re.compile(r'^python3 "\$\{CLAUDE_PLUGIN_ROOT\}/(?P<script>[^"]+)"(?P<args>(?: [\w-]+)*) \|\| python ')
 
 # target -> (event names, global config, project config), destinations relative to $HOME or the project.

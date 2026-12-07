@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Office</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/office.css">
+  <script type="module" src="/static/main.mjs"></script>
+</head>
+<body>
+  <main class="stage">
+    <canvas id="floor" role="img" aria-label="Office floor with the agents. The roster below lists the same people."></canvas>
+  </main>
+  <aside class="side" aria-label="Command center">
+    <header>
+      <h1>Command center</h1>
+      <p><span id="pm-status" class="badge" role="status">idle</span> <strong id="project"></strong></p>
+      <p id="summary"></p>
+    </header>
+    <div id="tabs" class="tabs" role="group" aria-label="Panel view">
+      <button type="button" data-tab="activity" aria-pressed="true">activity</button>
+      <button type="button" data-tab="tasks" aria-pressed="false">tasks</button>
+      <button type="button" data-tab="agent" aria-pressed="false">agent</button>
+    </div>
+    <p><span id="connection" class="badge" role="status">connecting</span></p>
+    <ul id="list" class="list"></ul>
+  </aside>
+  <nav id="roster" class="roster" aria-label="Roster"></nav>
+</body>
+</html>
