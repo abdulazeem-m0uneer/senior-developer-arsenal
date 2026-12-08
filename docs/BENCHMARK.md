@@ -8,15 +8,16 @@ What the arsenal adds to the context of every Claude Code session before any wor
 
 | Component | Characters | Tokens (est.) |
 | :--- | ---: | ---: |
-| Skill listing (61 names and descriptions) (.agents/skills/*/SKILL.md frontmatter) | 9,427 | 2,357 |
+| Skill listing (62 names and descriptions) (.agents/skills/*/SKILL.md frontmatter) | 9,603 | 2,401 |
 | Subagent listing (18 names and descriptions) (.agents/subagents/subagent-definitions.json) | 3,569 | 892 |
 | SessionStart hook: `session_core.py` (hooks/hooks.json, run in an empty project) | 997 | 249 |
 | SessionStart hook: `session_lines.py` (hooks/hooks.json, run in an empty project) | 0 | 0 |
 | SessionStart hook: `lessons.py active --hook` (hooks/hooks.json, run in an empty project) | 414 | 104 |
 | SessionStart hook: `snapshot.py show` (hooks/hooks.json, run in an empty project) | 0 | 0 |
+| SessionStart hook: `office_event.py` (hooks/hooks.json, run in an empty project) | 0 | 0 |
 | SessionStart hook: `guard.py baseline` (hooks/hooks.json, run in an empty project) | 0 | 0 |
 | Rules without a path scope (5) (dist/claude/rules/) | 17,797 | 4,449 |
-| `AGENTS.md` block (installer, project scope) | 11,453 | 2,863 |
+| `AGENTS.md` block (installer, project scope) | 11,504 | 2,876 |
 | `CLAUDE.md` block (installer, project scope) | 11 | 3 |
 
 Worst case for the hooks (the only always-on part that grows with project state):
@@ -29,9 +30,9 @@ Worst case for the hooks (the only always-on part that grows with project state)
 
 | Route | Characters | Tokens (est.) | Characters, full ledger | Tokens (est.), full ledger |
 | :--- | ---: | ---: | ---: | ---: |
-| Plugin only | 14,407 | 3,602 | 15,771 | 3,943 |
-| Plugin + `install --global --target claude` | 32,204 | 8,051 | 33,568 | 8,392 |
-| Plugin + `install --target claude` in a project | 43,668 | 10,917 | 45,032 | 11,258 |
+| Plugin only | 14,583 | 3,646 | 15,947 | 3,987 |
+| Plugin + `install --global --target claude` | 32,380 | 8,095 | 33,744 | 8,436 |
+| Plugin + `install --target claude` in a project | 43,895 | 10,974 | 45,259 | 11,315 |
 
 Rules that load in every Claude Code session after the installer runs: `defensive-epistemology`, `minimal-change`, `senior-engineer-core`, `testing-standards`, `token-conservation`. A generated Claude rule file loads unconditionally unless it carries `paths:` frontmatter, so a rule without globs is always loaded on this target, whatever its trigger. Path-scoped: `csharp-dotnet-standards`, `database-standards`, `frontend-standards`, `fullstack-standards`, `git-standards`, `nodejs-standards`, `python-standards`, `ui-ux-standards`.
 
@@ -41,7 +42,7 @@ Not part of the totals above. Sizes in characters.
 
 | Content | Files | Min | Median | Max | Total | Total tokens (est.) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| SKILL.md (one per skill, loaded when the skill is invoked) | 61 | 2,696 | 6,102 | 21,446 | 381,190 | 95,298 |
+| SKILL.md (one per skill, loaded when the skill is invoked) | 62 | 2,467 | 6,102 | 21,446 | 383,657 | 95,914 |
 | Skill reference files (a skill reads the one it needs) | 134 | 719 | 4,815 | 76,464 | 711,857 | 177,964 |
 | Subagent prompts (loaded in the subagent's own context) | 18 | 919 | 1,820 | 4,009 | 33,320 | 8,330 |
 | Path-scoped rules (loaded when a matching file is read) | 8 | 2,727 | 3,464 | 7,749 | 31,639 | 7,910 |
@@ -58,7 +59,7 @@ Last recorded 2026-11-13 with Claude Code 2.1.321, model `haiku`, arsenal 1.3.1.
 | `overhead`, without plugin | 1 | 2 | 7,780 | 24,365 | 4 | 0.0019 |
 | `bugfix` | not yet run |  |  |  |  |  |
 
-On `overhead` the plugin added 9,584 input-side tokens (input + cache write + cache read, with minus without). The offline estimate for the plugin-only route is 3,602.
+On `overhead` the plugin added 9,584 input-side tokens (input + cache write + cache read, with minus without). The offline estimate for the plugin-only route is 3,646.
 
 A sample this small shows that the mode works and what one session costs. It is not evidence about savings or quality on real work.
 

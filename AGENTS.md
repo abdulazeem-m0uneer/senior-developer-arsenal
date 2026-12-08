@@ -114,6 +114,7 @@ Skills: `.agents/skills/<name>/SKILL.md`. Subagents: `.agents/subagents/`.
 | Design-time threats, new trust boundary | `threat-model` | `security-auditor` |
 | Kubernetes manifests, Helm, rollout debugging | `kubernetes-ops` | `infra-reviewer`, `devops-engineer` |
 | React Native / Flutter apps | `mobile-expert` | — |
+| Watch agents live (office page) | `office` | — |
 | New skill | `create-skill` | — |
 
 ---

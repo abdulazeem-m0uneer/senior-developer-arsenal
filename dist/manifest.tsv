@@ -38,6 +38,7 @@ antigravity	global	dir	mobile-expert	.agents/skills/mobile-expert	.gemini/config
 antigravity	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.gemini/config/skills/multi-session-delivery	-
 antigravity	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.gemini/config/skills/nodejs-backend-expert	-
 antigravity	global	dir	observability	.agents/skills/observability	.gemini/config/skills/observability	-
+antigravity	global	dir	office	.agents/skills/office	.gemini/config/skills/office	-
 antigravity	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.gemini/config/skills/parallel-sessions	-
 antigravity	global	dir	payments-integrity	.agents/skills/payments-integrity	.gemini/config/skills/payments-integrity	-
 antigravity	global	dir	perf-audit	.agents/skills/perf-audit	.gemini/config/skills/perf-audit	-
@@ -174,6 +175,7 @@ antigravity	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skill
 antigravity	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 antigravity	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 antigravity	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+antigravity	project	dir	office	.agents/skills/office	.agents/skills/office	-
 antigravity	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 antigravity	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 antigravity	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -309,6 +311,7 @@ gemini	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mobi
 gemini	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 gemini	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 gemini	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+gemini	global	dir	office	.agents/skills/office	.agents/skills/office	-
 gemini	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 gemini	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 gemini	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -430,6 +433,7 @@ gemini	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mob
 gemini	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 gemini	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 gemini	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+gemini	project	dir	office	.agents/skills/office	.agents/skills/office	-
 gemini	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 gemini	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 gemini	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -587,6 +591,7 @@ codex	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mobil
 codex	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 codex	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 codex	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+codex	global	dir	office	.agents/skills/office	.agents/skills/office	-
 codex	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 codex	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 codex	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -722,6 +727,7 @@ codex	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mobi
 codex	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 codex	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 codex	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+codex	project	dir	office	.agents/skills/office	.agents/skills/office	-
 codex	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 codex	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 codex	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -857,6 +863,7 @@ opencode	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mo
 opencode	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 opencode	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 opencode	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+opencode	global	dir	office	.agents/skills/office	.agents/skills/office	-
 opencode	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 opencode	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 opencode	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -952,6 +959,7 @@ opencode	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/m
 opencode	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 opencode	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 opencode	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+opencode	project	dir	office	.agents/skills/office	.agents/skills/office	-
 opencode	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 opencode	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 opencode	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1047,6 +1055,7 @@ cursor	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mobi
 cursor	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 cursor	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 cursor	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+cursor	global	dir	office	.agents/skills/office	.agents/skills/office	-
 cursor	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 cursor	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 cursor	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1168,6 +1177,7 @@ cursor	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mob
 cursor	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 cursor	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 cursor	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+cursor	project	dir	office	.agents/skills/office	.agents/skills/office	-
 cursor	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 cursor	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 cursor	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1303,6 +1313,7 @@ windsurf	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mo
 windsurf	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 windsurf	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 windsurf	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+windsurf	global	dir	office	.agents/skills/office	.agents/skills/office	-
 windsurf	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 windsurf	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 windsurf	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1366,6 +1377,7 @@ windsurf	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/m
 windsurf	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 windsurf	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 windsurf	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+windsurf	project	dir	office	.agents/skills/office	.agents/skills/office	-
 windsurf	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 windsurf	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 windsurf	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1443,6 +1455,7 @@ copilot	global	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mob
 copilot	global	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 copilot	global	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 copilot	global	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+copilot	global	dir	office	.agents/skills/office	.agents/skills/office	-
 copilot	global	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 copilot	global	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 copilot	global	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-
@@ -1564,6 +1577,7 @@ copilot	project	dir	mobile-expert	.agents/skills/mobile-expert	.agents/skills/mo
 copilot	project	dir	multi-session-delivery	.agents/skills/multi-session-delivery	.agents/skills/multi-session-delivery	-
 copilot	project	dir	nodejs-backend-expert	.agents/skills/nodejs-backend-expert	.agents/skills/nodejs-backend-expert	-
 copilot	project	dir	observability	.agents/skills/observability	.agents/skills/observability	-
+copilot	project	dir	office	.agents/skills/office	.agents/skills/office	-
 copilot	project	dir	parallel-sessions	.agents/skills/parallel-sessions	.agents/skills/parallel-sessions	-
 copilot	project	dir	payments-integrity	.agents/skills/payments-integrity	.agents/skills/payments-integrity	-
 copilot	project	dir	perf-audit	.agents/skills/perf-audit	.agents/skills/perf-audit	-

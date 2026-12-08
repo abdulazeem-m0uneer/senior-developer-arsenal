@@ -105,7 +105,7 @@ The arsenal operates with strict **Token Frugality & Epistemic Hygiene Guardrail
 senior-developer-arsenal/
 ├── .agents/                     # Single source of truth (edit here only)
 │   ├── rules/                   # 13 rules with trigger/description/globs frontmatter
-│   ├── skills/<name>/           # 61 skills: SKILL.md + references/ (+ scripts/ where bundled)
+│   ├── skills/<name>/           # 62 skills: SKILL.md + references/ (+ scripts/ where bundled)
 │   ├── subagents/               # subagent-definitions.json + prompts/<name>.md
 │   └── mcp/servers.json         # Canonical MCP server definitions (CodeGraph, Hindsight)
 ├── dist/                        # GENERATED per-agent output (do not edit)
@@ -150,7 +150,7 @@ senior-developer-arsenal/
 | | Full (this repository root) | Lite (`lite/`) |
 | :--- | :--- | :--- |
 | Where | This marketplace, below | The Claude plugin directory, as `arsenal-lite` |
-| Skills | 61 | 51: the 10 built around their scripts are left out (ship, ci-wait, quality-gate, lessons-learned, usage-stats, multi-session-delivery, autonomous-run, agent-memory, repo-scan, shared-infra-changes) |
+| Skills | 62 | 51: the 11 built around their scripts are left out (ship, ci-wait, quality-gate, lessons-learned, usage-stats, multi-session-delivery, autonomous-run, agent-memory, repo-scan, shared-infra-changes, office) |
 | Subagents | 18 | 18 |
 | Hooks and guards | Yes | No |
 | Bundled scripts | Yes | No: a step that runs one says to do it by hand or skip it |
@@ -577,6 +577,10 @@ The arsenal includes 61 specialized skills conforming to the Agent Skills standa
 ### 61. ship (/ship)
 - **When to use**: A finished branch goes out: the repository's local gate and a runtime proof (the changed behaviour run once the way a user would, or "not run" with the reason), commits staged by explicit path, a push without force, the pull request opened or updated with the verification evidence, CI awaited with `ci-wait` and a fix loop of at most 3 real-fix rounds, then a hand-off; merging waits for the user's explicit approval. Babysits a pull request too: unresolved review threads and failed checks become one classified worklist (fix / question / out-of-scope), worked through the receiving-review protocol until green.
 - **Includes**: bundled `scripts/ship_plan.py` (ordered plan, or every refusal: default branch, detached HEAD, no remote, conflicts, secret-looking files), `scripts/pr_feedback.py` (read-only feedback worklist), `scripts/ghcli.py` (bounded gh calls).
+
+### 62. office (/office)
+- **When to use**: Watch the agents of a project live. `/arsenal:office` in any session on the project opens a local pixel-art office: the PM and engineers sit at their desks while working and take coffee, chat and meeting breaks while free. Watch-only; Claude Code plugin only.
+- **Includes**: [office.py](.agents/skills/office/scripts/office.py) (`open`, `close`), a loopback-only server, async hooks that record nothing unless an office is open, and a page with no dependencies.
 
 ---
 
