@@ -13,6 +13,11 @@ NEXT     the next failing test
 
 Verify RED is mandatory. On a feature or fix branch, record it on the test commit with `scripts/tdd.py red` so review and CI can check it: [Recorded Red Runs & the CI Check](./red-run-and-ci.md). Test passes immediately: it tests existing behaviour; fix the test. Test errors (typo, import): fix until it fails correctly. Cannot explain why it failed: you do not know what it tests.
 
+Committing tests ahead of the code they test:
+- Run them first and confirm the failure is the intended one (the behaviour is missing), not a typo, an import error or a broken fixture.
+- Typecheck them too: the only type errors left may be the ones for the code that does not exist yet.
+- Read the printed test exit code, then commit in a separate call. Never run the tests and `git commit` in one command: a red run would be committed unseen, or a green one would hide that the test proves nothing.
+
 Verify GREEN means the project's suite, not your file. A scope statement in the task bounds the deliverable, not the verification. Every failure that run shows, including one you did not cause, goes in the report by name.
 
 One vertical slice at a time: one seam, one test, one implementation, repeat. Writing all tests first and all code after tests the imagined shape of things and commits to test structure before the implementation teaches anything.
@@ -91,7 +96,15 @@ A mutated pid can become `killpg(1)`, which is `kill(-1)`: every process the use
 
 ---
 
-## 6. Warning Signs
+## 6. A Test Fails for Its Own Reason
+
+- Assert the refusing code's own message, not only an exit status or a thrown type: any other fault (a typo, a missing file, a failed setup) also exits non-zero and the test would pass for the wrong reason.
+- A test of which row a query picks puts the wrong row first, by key and by age, so the right answer is not the one a default order returns. Run it once with the ordering removed from the query and see it fail.
+- Count only rows or collections that no other test in the file writes. A count over shared data depends on which tests ran before it.
+
+---
+
+## 7. Warning Signs
 
 Setup and assertion share one object, so equality is guaranteed / the test can fail only via crash or missing selector / it fails on every intentional change, never on accidental breakage / expected values hidden behind loops, builders, helpers / it asserts a `*-mock` test id / a method called only from tests / mock setup over half the test / `mocking just to be safe`.
 

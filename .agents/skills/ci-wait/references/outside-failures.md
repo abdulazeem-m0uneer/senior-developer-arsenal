@@ -113,3 +113,16 @@ A failed run is an **outside failure** only when every failed run's log matches 
 - Output: `<class>[/<sub-kind>] <minutes> min wasted, run <id> <branch>: <lesson id> <added|repeat xN|already counted (xN)>`, then `evidence: <first deciding line>` (200 characters at most).
 
 Wait-loop hazards when writing shell around the script: never `pgrep -f` or `pkill -f` on the loop's own command line (it matches itself), and never `while ! gh pr checks` without a timeout.
+
+---
+
+## 8. Push Discipline When CI Minutes Are Limited
+
+Every push is a paid run. Before it:
+
+1. Run the full local gate on the exact commit being pushed, a merge commit included. A merge of the base into the branch is a new commit: the gate that passed before the merge says nothing about it.
+2. Read the previous run's result first. Do not push while it is still running or failing: the new run repeats the fault or hides it.
+3. Batch pushes: collect the fixes that are ready and push once.
+4. Send notes and docs with a code push, never alone. A docs-only push costs a full run and proves nothing.
+
+A push right after a merge with no local run on the merged commit, a push while the previous run was failing, and a docs-only push each cost a paid run, and one of them went red.

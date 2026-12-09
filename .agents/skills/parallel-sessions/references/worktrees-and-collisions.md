@@ -60,6 +60,7 @@ git worktree prune                                                       # drop 
 | A branch is checked out in one worktree only | Git refuses a second checkout; do not force it |
 | Separate port, database name, and cache folder per worktree | Two test runs on one database corrupt each other |
 | Environment files are copied in, never symlinked to the shared checkout | An edit in one task must not change another |
+| A scratch copy of a tree gets its own install and never links another tree's `node_modules` (or any dependency folder) | A build in the copy rewrites the launchers and links of the tree it points at |
 | Remove the worktree the moment its branch merges | A leftover worktree looks like work in progress |
 | Directory: the user's stated preference, else an existing `.worktrees/` then `worktrees/`, else create `.worktrees/` | Explicit instruction beats observed layout |
 | Baseline before any edit: install as the manifest dictates, run the full suite; red baseline is reported and the user decides | Every later failure is ambiguous otherwise |
@@ -122,6 +123,7 @@ A rebase or squash merge rewrites the hash, so confirm by the pull request state
 | Stash applied the wrong changes | Bare `git stash pop` took a neighbour's entry | `git stash list`, `git checkout -- <paths>` only for your paths, re-stash theirs under its original message |
 | Uncommitted edits vanished from the shared checkout | Someone ran `reset --hard`, `clean`, or switched branch | `git fsck --lost-found` and editor local history; then move every task to a worktree |
 | Rebase replays commits that were already merged | Follow-up branch rebased before the fetch showed the merge | `git fetch`, then `git rebase --onto origin/main <old-base> <branch>` |
+| A build in a scratch copy broke the original tree's commands | The copy symlinked the original's dependency folder; the build rewrote its launchers | Reinstall in the original, give the copy its own install |
 | Tests fail with a port in use or rows from nowhere | Two sessions share a port or a database | Give each worktree its own port and database name |
 | Dev server or test run of another session died | Processes killed by name pattern | Restart theirs, apologise in the hand-off note, kill by process id from now on |
 | `fatal: '<branch>' is already checked out` | The branch lives in another worktree | Work there, or create a new branch; do not use `--force` |

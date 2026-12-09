@@ -29,6 +29,7 @@ Activate this skill when:
 1. Confirm `gh auth status` succeeds and the pull request number is known (`gh pr view --json number,headRefOid,mergeable`).
 2. If `mergeable` is `CONFLICTING`, stop: no check will ever run. Rebase first, then wait.
 3. Confirm who authorised the merge. Waiting never implies permission to merge.
+4. Minutes are metered: read the previous run's result before the next push, and follow [Push Discipline When CI Minutes Are Limited](./references/outside-failures.md) section 8.
 
 ### Step 2: Wait With the Bundled Script
 1. Resolve the script path relative to the directory that contains this file, then run `python3 <skill-dir>/scripts/ci_wait.py <pr>`.

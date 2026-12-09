@@ -4,6 +4,16 @@ All notable changes to Senior Developer Arsenal are recorded in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the one in the `VERSION` file, and each release is dated by the day its pull request merged (UTC).
 
+## [1.49.1] - 2026-12-09
+
+### Changed
+
+- `ci-wait`: push discipline for limited CI minutes (full local gate on the exact commit pushed, merge commits included; read the previous run first; batch pushes; no docs-only pushes) (#99).
+- `test-every-change`: tests committed ahead of code are run and typechecked first and committed in a separate call after the exit code is read; a test must fail for its own reason (assert the refusal's message, put the wrong row first, count only rows no other test writes) (#99).
+- `test-strategy`: tests independent of the machine (UTC times and a `TZ=UTC` run, empty external-service variables in the test config, the runner project named in every command) (#99).
+- `parallel-sessions`: a scratch copy gets its own install and never links another tree's dependency folder; every worktree and branch a brief names is created and listed before the agents launch (#99).
+- `quality-gate`: the timeout goes inside the shared lock wait, and repro loops under a shared lock run as short batches that free the lock between them (#99).
+
 ## [1.49.0] - 2026-12-08
 
 ### Added
@@ -713,6 +723,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Non-destructive installers for every supported agent.
 - CI with lint, test and smoke workflows.
 
+[1.49.1]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/99
 [1.49.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/98
 [1.48.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/97
 [1.47.0]: https://github.com/abdulazeem-m0uneer/senior-developer-arsenal/pull/96

@@ -57,6 +57,8 @@ Return: root cause and what changed, under 15 lines. Full notes to <report path>
 | No constraints | `Tests only`, `no production code`, or the allowed paths |
 | `Fix it` as the output contract | `Return root cause and changes` |
 
+A brief that names a worktree or branch assumes it exists: create every worktree and branch the briefs name, run `git worktree list` to confirm each, and only then launch the agents. An agent told to work in a folder that is missing creates it wherever it is, or edits the shared checkout.
+
 Issue every dispatch in the same response: same response = parallel; one per response = sequential.
 
 ---
