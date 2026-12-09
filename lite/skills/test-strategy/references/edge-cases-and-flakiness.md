@@ -52,6 +52,12 @@ Then classify and fix the cause:
 - [ ] Quarantine is temporary: tag the test, open a tracked issue, fix within the sprint.
 - [ ] Retries are a detection signal in CI, never the remedy.
 
+## 2a. Independent of the Machine
+
+- Build fixed times in UTC (`Date.UTC(...)`, a `Z` suffix), never from local-time parts, and run time-dependent suites once with `TZ=UTC` and once under another zone: a test written on one machine passes there and fails on a clock in another zone.
+- Set every external-service variable (API keys, URLs, project ids) to an empty value in the test config. A developer's local env file is loaded otherwise, and a test reaches a real service from that machine only.
+- Name the runner project or suite in every command (`--project unit`, a workspace filter). A bare path filter can also match a slow project, such as end-to-end tests, and run it without notice.
+
 ---
 
 ## 3. Coverage That Matters

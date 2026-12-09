@@ -81,3 +81,5 @@ Every PR must provide:
 4. **Verification & Testing**: List commands and tests executed to verify correctness. Evidence is before/after: the failing run then the passing run, or a screenshot pair for visual changes.
 5. **Breaking Changes**: Explicit flag if public APIs, schema contracts, or environment variables have changed.
 6. **Merge Danger**: one-way or two-way door, and a one-word blast radius (layout shift, consumer breakage, data migration).
+
+Commit tests ahead of code only after reading their printed exit code, in a separate call from the test run (`test-every-change`). When CI minutes are limited, push only a commit whose full local gate passed, and never a docs-only push (`ci-wait`).
